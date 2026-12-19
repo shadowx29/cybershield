@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT threat_level, source, metadata FROM threat_intel_entries\n           WHERE entry_type = 'domain' AND value = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "threat_level",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "source",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "metadata",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "bc92863a5efad161c7e6b8cfc9eb6349cd9d70f6a21aa6ea743dfc45f3259e8a"
+}

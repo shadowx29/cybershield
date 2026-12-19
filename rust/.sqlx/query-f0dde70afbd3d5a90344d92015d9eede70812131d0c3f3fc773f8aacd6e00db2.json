@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT threat_level, source FROM threat_intel_entries\n           WHERE entry_type = 'phishing_domain' AND value = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "threat_level",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "source",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "f0dde70afbd3d5a90344d92015d9eede70812131d0c3f3fc773f8aacd6e00db2"
+}

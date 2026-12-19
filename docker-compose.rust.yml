@@ -1,0 +1,49 @@
+# ============ CyberShield AI — Rust Backend Stack ============
+# Usage:
+#   sg docker -c 'docker compose -f docker-compose.rust.yml up -d --build'
+#
+# Postgres runs in Docker (no host PostgreSQL required).
+# The backend connects via DATABASE_URL at the `postgres` service hostname.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cybershield
+      POSTGRES_PASSWORD: cybershield
+      POSTGRES_DB: cybershield
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata-rust:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cybershield -d cybershield"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - shield-network
+
+  backend:
+    build:
+      context: ./rust
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgres://cybershield:cybershield@postgres:5432/cybershield
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      PORT: "8081"
+      RUST_LOG: info
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - shield-network
+
+networks:
+  shield-network:
+    driver: bridge
+
+volumes:
+  pgdata-rust:

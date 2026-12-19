@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT url, risk_score, scanned_at\n                   FROM url_scans\n                   WHERE is_malicious = TRUE AND scanned_at > NOW() - INTERVAL '35 seconds'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "risk_score",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "scanned_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "970acc6cb701b2f39b8ffeacfd3468d4283d77f18e184628459034d9d662f503"
+}

@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT threat_level, source, metadata, first_seen\n           FROM threat_intel_entries WHERE value = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "threat_level",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "source",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "metadata",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 3,
+        "name": "first_seen",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "083308e78081de4f57407622c2afaba49db827d473e37c581d098ef5bf5e2ad3"
+}

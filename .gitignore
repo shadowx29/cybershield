@@ -1,0 +1,23 @@
+# Rust
+rust/target/
+
+# Java (Maven)
+java/target/
+
+# Environment files (keep .env.example)
+.env
+*.env
+!.env.example
+
+# Logs
+*.log
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Coverage / temp
+coverage/
+*.tmp

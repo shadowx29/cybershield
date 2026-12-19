@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT scan_type, risk_score, classification, created_at\n                   FROM fraud_scans\n                   WHERE is_suspicious = TRUE AND created_at > NOW() - INTERVAL '35 seconds'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "scan_type",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "risk_score",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "classification",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "876075c5293795b3acedfdb2db1bf5c0b1fbb2138fa656767c631ffeb69590a8"
+}

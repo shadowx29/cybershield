@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${DB_URL:-jdbc:postgresql://localhost:5432/cybershield}
+    username: ${DB_USER:-cybershield}
+    password: ${DB_PASSWORD:-cybershield}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+server:
+  port: 8080

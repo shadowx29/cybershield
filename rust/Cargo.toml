@@ -1,0 +1,88 @@
+[package]
+name = "cybershield-rust"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Web framework
+axum = { version = "0.7", features = ["ws", "multipart", "macros"] }
+tower = "0.4"
+tower-http = { version = "0.5", features = ["cors", "trace", "limit", "compression-br"] }
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Database
+sqlx = { version = "0.7", features = ["postgres", "runtime-tokio-rustls", "chrono", "uuid", "json", "ipnetwork"] }
+
+# Authentication & Security
+jsonwebtoken = "9"
+argon2 = "0.5"
+rand = "0.8"
+totp-rs = { version = "6", features = ["otpauth", "gen_secret"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+# HTTP Client (for threat intel, URL scanning)
+reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls"] }
+
+# URL parsing
+url = "2.5"
+
+# Hashing & crypto
+sha2 = "0.10"
+hex = "0.4"
+
+# QR code decoding
+rqrr = "0.7"
+image = "0.25"
+
+# Logging & tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Environment variables
+dotenvy = "0.15"
+
+# Rate limiting
+governor = "0.6"
+dashmap = "5.5"
+
+# PDF generation (for reports)
+printpdf = "0.6"
+
+# DNS resolution (for network analysis)
+trust-dns-resolver = "0.23"
+
+# Regex (for pattern matching in scams)
+regex = "1.10"
+
+# Base64 encoding
+base64 = "0.21"
+
+# WebSocket support
+futures-util = "0.3"
+
+# CSV export
+csv = "1.3"
+
+# Once cell for lazy statics
+once_cell = "1.19"
+
+# File type detection
+infer = "0.15"
+
+# IP network parsing
+ipnet = "2.9"
+
+[profile.release]
+opt-level = 3
+lto = true
