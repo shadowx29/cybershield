@@ -1,0 +1,4 @@
+# GitHub language stats: show the Java backend as the primary language.
+# Rust is kept in the repo (the Rust stack still runs on :8081) but excluded
+# from Linguist statistics — this is cosmetic only, no code is removed.
+rust/** linguist-vendored
