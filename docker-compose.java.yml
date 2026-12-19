@@ -49,9 +49,9 @@ services:
       args:
         VITE_API_URL: ""   # same-origin; nginx proxies /api and /ws
     ports:
-      - "8443:443"
-      - "3000:443"
-      - "3001:80"   # redirects to HTTPS
+      - "8443:443"         # HTTPS app
+      - "3000:80"          # http://localhost:3000 -> redirects to HTTPS :8443
+      - "3001:80"          # alias redirect
     depends_on:
       - java-app
     networks:
