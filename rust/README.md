@@ -69,7 +69,8 @@ cargo run   # listens on 0.0.0.0:8081
 | Var | Default | Description |
 |-----|---------|-------------|
 | `DATABASE_URL` | — | Postgres connection string (required) |
-| `JWT_SECRET` | `change-me...` | HMAC secret for JWT tokens |
+| `JWT_SECRET` | **required** | HMAC secret — set in `.env` (`openssl rand -hex 32`) |
+| `CORS_ORIGINS` | `https://localhost,...` | Allowed browser origins (also gates WebSocket upgrades) |
 | `PORT` | `8081` | HTTP listen port |
 | `RUST_LOG` | `info` | tracing level |
 | `RATE_LIMIT_AUTH` | `10` | Requests/min per IP on `/api/auth/*` |

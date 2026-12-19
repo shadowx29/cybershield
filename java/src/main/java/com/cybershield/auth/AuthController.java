@@ -3,6 +3,9 @@ import java.time.Instant;
 
 import com.cybershield.common.*;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -30,7 +33,7 @@ class AuthController {
     }
 
     @PostMapping("/login")
-    Map<String, Object> login(@RequestBody Map<String, Object> b) {
+    Map<String, Object> login(@RequestBody Map<String, Object> b, HttpServletResponse res) {
         String who = str(b, "username_or_email"), pass = str(b, "password"), code = str(b, "totp_code");
         List<Map<String, Object>> rows = db.queryForList(SELECT + " WHERE username=? OR email=? LIMIT 1", who, who);
         if (rows.isEmpty() || !enc.matches(pass, str(rows.get(0), "password_hash"))) throw new ApiException(401, "Invalid credentials");
@@ -38,7 +41,20 @@ class AuthController {
         if (Boolean.TRUE.equals(u.get("two_factor_enabled")) && !Totp.verify(str(u, "two_factor_secret"), code))
             throw new ApiException(401, "Two-factor authentication code required or invalid");
         String uid = str(u, "id"), role = str(u, "role");
-        return Api.ok("message", "Login successful", "token", jwt.sign(uid, role), "user", publicUser(u));
+        String token = jwt.sign(uid, role);
+        // httpOnly + Secure + SameSite=Lax: JavaScript cannot read the token.
+        res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("cs_token", token)
+                .httpOnly(true).secure(true).sameSite("Lax").path("/").maxAge(24 * 3600).build().toString());
+        return Api.ok("message", "Login successful", "user", publicUser(u));
+    }
+
+    @PostMapping("/logout")
+    Map<String, Object> logout(HttpServletRequest req, HttpServletResponse res) {
+        Object jti = req.getAttribute("jti");
+        if (jti != null) db.update("INSERT INTO java_revoked_tokens(jti,expires_at) VALUES(?, NOW() + INTERVAL '1 day') ON CONFLICT DO NOTHING", String.valueOf(jti));
+        res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("cs_token", "").httpOnly(true).secure(true)
+                .sameSite("Lax").path("/").maxAge(0).build().toString());
+        return Api.ok("message", "Signed out");
     }
 
     @GetMapping("/profile")

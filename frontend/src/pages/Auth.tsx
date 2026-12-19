@@ -70,7 +70,7 @@ export function Login() {
     try {
       const r: any = await api('/api/auth/login', { method: 'POST', auth: false, body: { username_or_email: email, password: pass, totp_code } });
       if (r.requires_2fa) { setNeed2fa(true); return; }
-      apiAuth.set(r.token, { username: r.user?.username || email.split('@')[0], email, role: r.user?.role });
+      apiAuth.set('', { username: r.user?.username || email.split('@')[0], email, role: r.user?.role });
       toast('Signed in successfully', 'success');
       nav('/app/dashboard');
     } catch (e: any) {
@@ -133,7 +133,7 @@ export function Register() {
     try {
       await api('/api/auth/register', { method: 'POST', auth: false, body: { username, email, password: pass } });
       const r: any = await api('/api/auth/login', { method: 'POST', auth: false, body: { username_or_email: username, password: pass } });
-      apiAuth.set(r.token, { username, email, role: r.user?.role });
+      apiAuth.set('', { username, email, role: r.user?.role });
       nav('/setup-2fa');
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   };

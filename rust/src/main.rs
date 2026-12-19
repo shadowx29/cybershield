@@ -29,7 +29,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!("Database migrations completed");
 
     let jwt_secret = std::env::var("JWT_SECRET")
-        .unwrap_or_else(|_| "cybershield-super-secret-key-change-in-production".into());
+        .expect("JWT_SECRET must be set — generate one with: openssl rand -hex 32");
 
     let state = Arc::new(AppState {
         db: pool,

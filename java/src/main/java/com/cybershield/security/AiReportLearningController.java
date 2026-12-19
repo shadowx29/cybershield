@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.socket.*;
@@ -180,8 +181,11 @@ class LearningController {
 @Configuration
 @EnableWebSocket
 class WsConfig implements WebSocketConfigurer {
+    @Value("${app.cors-origins:http://localhost:3000,http://localhost:5173,https://localhost}")
+    String origins;
     @Override public void registerWebSocketHandlers(WebSocketHandlerRegistry r){
-        r.addHandler(new AlertSocket(), "/api/v1/ws/alerts").setAllowedOrigins("*");
+        r.addHandler(new AlertSocket(), "/api/v1/ws/alerts")
+                .setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).toArray(String[]::new));
     }
 }
 class AlertSocket extends TextWebSocketHandler {

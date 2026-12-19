@@ -4,6 +4,7 @@ use axum::{
         State,
     },
     response::IntoResponse,
+    http::{HeaderMap, StatusCode},
 };
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
@@ -14,9 +15,21 @@ use crate::AppState;
 
 pub async fn ws_handler(
     ws: WebSocketUpgrade,
+    headers: HeaderMap,
     State(state): State<Arc<AppState>>,
-) -> impl IntoResponse {
-    ws.on_upgrade(|socket| handle_socket(socket, state))
+) -> axum::response::Response {
+    // Reject WebSocket upgrades from origins outside the allowlist.
+    let origin = headers
+        .get("sec-websocket-origin")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    let allowed = std::env::var("CORS_ORIGINS").unwrap_or_else(|_| {
+        "https://localhost,https://localhost:3000,http://localhost:5173".into()
+    });
+    if !allowed.split(',').any(|o| o.trim() == origin) {
+        return (StatusCode::FORBIDDEN, "Origin not allowed").into_response();
+    }
+    ws.on_upgrade(|socket| handle_socket(socket, state)).into_response()
 }
 
 async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {

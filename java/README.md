@@ -25,7 +25,10 @@ Migrations are applied from `src/main/resources/schema.sql` on startup (`java_us
 | `PORT` | `8080` (container) / `8082` (host) | HTTP port |
 | `DATABASE_URL` | localhost JDBC URL | Postgres connection |
 | `DB_USER` / `DB_PASSWORD` | `cybershield` | DB credentials |
-| `JWT_SECRET` | `cybershield-java-secret-change-in-production` | HMAC signing key |
+| `JWT_SECRET` | **required** | HMAC signing key — set in `.env` (`openssl rand -hex 32`) |
+| `CORS_ORIGINS` | `https://localhost,...` | Allowed CORS + WebSocket origins |
+
+Security notes: JWT is delivered as an `httpOnly; Secure; SameSite=Lax` cookie (never readable by JS), logout revokes the token's `jti` server-side, X-Forwarded-For is trusted only from proxy peers, multipart uploads are capped at 25 MB, and the frontend is served over HTTPS (self-signed dev certificate).
 
 ## Modules & endpoints
 

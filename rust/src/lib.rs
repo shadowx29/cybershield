@@ -10,7 +10,7 @@ use axum::{
     extract::DefaultBodyLimit,
 };
 use tower_http::{
-    cors::{Any, CorsLayer},
+    cors::{AllowOrigin, CorsLayer},
     trace::TraceLayer,
     compression::CompressionLayer,
 };
@@ -36,16 +36,23 @@ async fn rate_limit_middleware(
 
     let path = req.uri().path().to_string();
 
-    let client_ip = req
+    // Trust X-Forwarded-For ONLY from a private/loopback peer (the reverse
+    // proxy); a public client cannot spoof its way out of the rate limit.
+    let peer_ip = req
         .extensions()
         .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
-        .map(|c| c.0.ip().to_string())
-        .or_else(|| {
-            req.headers()
-                .get("x-forwarded-for")
-                .and_then(|v| v.to_str().ok())
-                .map(|s| s.split(',').next().unwrap_or(s).trim().to_string())
-        })
+        .map(|c| c.0.ip());
+    let proxy_peer = peer_ip.map(|ip| match ip {
+        std::net::IpAddr::V4(v4) => v4.is_private() || v4.is_loopback(),
+        std::net::IpAddr::V6(v6) => v6.is_loopback(),
+    }).unwrap_or(false);
+    let client_ip = if proxy_peer {
+        req.headers()
+            .get("x-forwarded-for")
+            .and_then(|v| v.to_str().ok())
+            .map(|s| s.split(',').next().unwrap_or(s).trim().to_string())
+    } else { None }
+        .or_else(|| peer_ip.map(|ip| ip.to_string()))
         .unwrap_or_else(|| "unknown".to_string());
 
     let limiter = if path.starts_with("/api/auth") {
@@ -70,10 +77,26 @@ async fn rate_limit_middleware(
 }
 
 pub fn build_router(state: Arc<AppState>) -> Router {
+    let origins = std::env::var("CORS_ORIGINS").unwrap_or_else(|_| {
+        "https://localhost,https://localhost:3000,http://localhost:5173".into()
+    });
+    let allowed: Vec<axum::http::HeaderValue> = origins
+        .split(',')
+        .filter_map(|s| s.trim().parse().ok())
+        .collect();
     let cors = CorsLayer::new()
-        .allow_origin(Any)
-        .allow_methods(Any)
-        .allow_headers(Any);
+        .allow_origin(AllowOrigin::list(allowed))
+        .allow_methods([
+            axum::http::Method::GET, axum::http::Method::POST,
+            axum::http::Method::PUT, axum::http::Method::DELETE,
+            axum::http::Method::OPTIONS,
+        ])
+        .allow_headers([
+            axum::http::header::CONTENT_TYPE,
+            axum::http::header::AUTHORIZATION,
+            axum::http::HeaderName::from_static("x-requested-with"),
+        ])
+        .allow_credentials(true);
 
     Router::new()
         // Health check

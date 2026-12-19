@@ -34,7 +34,7 @@ export function ReportWizard() {
     } catch (e: any) { toast(e.message, 'error'); } finally { setBusy(false); }
   };
   const download = async () => {
-    const res = await fetch(`${API_BASE}/api/v1/report/${reportId}/pdf`, { headers: { Authorization: `Bearer ${apiAuth.token()}` } });
+    const res = await fetch(`${API_BASE}/api/v1/report/${reportId}/pdf`, { credentials: 'include' });
     const blob = await res.blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `cybershield-report-${reportId}.pdf`; a.click();
   };
 

@@ -6,7 +6,7 @@ import {
   Bell, ChevronDown, Menu, X,
 } from 'lucide-react';
 import { Logo, Toaster } from './components';
-import { apiAuth } from './api';
+import { apiAuth, logout } from './api';
 import Landing from './pages/Landing';
 import { Login, Register, TwoFactorSetup } from './pages/Auth';
 import Dashboard from './pages/Dashboard';
@@ -62,7 +62,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             <Bell size={19} />
             <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-risk-high text-white text-[10px] font-bold flex items-center justify-center">3</span>
           </button>
-          <button className="flex items-center gap-2.5" onClick={() => { apiAuth.clear(); nav('/login'); }}>
+          <button className="flex items-center gap-2.5" onClick={async () => { await logout(); nav('/login'); }}>
             <span className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xs font-bold">
               {name.slice(0, 2).toUpperCase()}
             </span>

@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS java_events (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_java_events_user ON java_events(user_id);
+CREATE TABLE IF NOT EXISTS java_revoked_tokens (
+  jti VARCHAR(64) PRIMARY KEY,
+  expires_at TIMESTAMPTZ NOT NULL
+);
 CREATE TABLE IF NOT EXISTS java_reports (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID,

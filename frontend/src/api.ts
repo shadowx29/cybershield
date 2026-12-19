@@ -3,15 +3,15 @@ export const API_BASE = (import.meta.env.VITE_API_URL as string) ?? 'http://loca
 
 type Opts = { method?: string; body?: unknown; auth?: boolean };
 
+/** Cookie-based auth: JWT lives in an httpOnly/Secure cookie, never in JS. */
 export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (opts.body !== undefined && !(opts.body instanceof FormData)) headers['Content-Type'] = 'application/json';
-  const token = localStorage.getItem('cs_token');
-  if (opts.auth !== false && token) headers['Authorization'] = `Bearer ${token}`;
   const res = await fetch(`${API_BASE}${path}`, {
     method: opts.method || 'GET',
     headers,
-    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    credentials: 'include',
+    body: opts.body === undefined ? undefined : opts.body instanceof FormData ? opts.body : JSON.stringify(opts.body),
   });
   const text = await res.text();
   let data: any = {};
@@ -25,14 +25,18 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
 }
 
 export const apiAuth = {
-  token: () => localStorage.getItem('cs_token') || '',
-  set: (token: string, user?: any) => {
-    localStorage.setItem('cs_token', token);
+  token: () => '', // no token in JavaScript — cookie is httpOnly
+  set: (_token: string, user?: any) => {
     if (user) localStorage.setItem('cs_user', JSON.stringify(user));
   },
   user: (): any => { try { return JSON.parse(localStorage.getItem('cs_user') || '{}'); } catch { return {}; } },
-  clear: () => { localStorage.removeItem('cs_token'); localStorage.removeItem('cs_user'); },
+  clear: () => localStorage.removeItem('cs_user'),
 };
+
+export async function logout() {
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch { /* best effort */ }
+  apiAuth.clear();
+}
 
 export function toast(message: string, kind: 'info' | 'success' | 'error' = 'info') {
   window.dispatchEvent(new CustomEvent('cs-toast', { detail: { message, kind } }));
