@@ -32,7 +32,7 @@ AI-powered cyber threat detection & fraud protection backend built with **Axum**
 PostgreSQL runs in a Docker container — no host PostgreSQL needed.
 
 ```bash
-cd /home/appu/cybershield-backend
+cd /home/appu/cybershield
 sg docker -c 'docker compose -f docker-compose.rust.yml up -d --build'
 curl http://localhost:8081/health
 ```

@@ -24,7 +24,7 @@ services:
     networks:
       - shield-network
 
-  backend:
+  app:
     build:
       context: ./rust
       dockerfile: Dockerfile
