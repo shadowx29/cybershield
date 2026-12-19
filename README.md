@@ -6,7 +6,7 @@ Full-stack cyber threat detection & fraud protection platform.
 
 | Stack | Ports | Start |
 |---|---|---|
-| **Frontend (React) + Java API + Postgres** | App **https://localhost:8443** · `http://localhost:3000` redirects there · API `:8082` · DB `:5433` | `sg docker -c 'docker compose -f docker-compose.java.yml up -d --build'` |
+| **Frontend (React) + Java API + Postgres** | App **http://localhost:3000** · API `:8082` · DB `:5433` | `sg docker -c 'docker compose -f docker-compose.java.yml up -d --build'` |
 | Rust API + Postgres (optional, kept) | API `:8081`, DB `:5432` | `sg docker -c 'docker compose -f docker-compose.rust.yml up -d --build'` |
 
 The frontend's nginx proxies `/api/*` and `/api/v1/ws/*` to the Java API, so the browser only talks to one origin.

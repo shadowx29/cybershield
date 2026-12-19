@@ -26,9 +26,10 @@ Migrations are applied from `src/main/resources/schema.sql` on startup (`java_us
 | `DATABASE_URL` | localhost JDBC URL | Postgres connection |
 | `DB_USER` / `DB_PASSWORD` | `cybershield` | DB credentials |
 | `JWT_SECRET` | **required** | HMAC signing key — set in `.env` (`openssl rand -hex 32`) |
-| `CORS_ORIGINS` | `https://localhost,...` | Allowed CORS + WebSocket origins |
+| `CORS_ORIGINS` | `http://localhost:3000,...` | Allowed CORS + WebSocket origins |
+| `COOKIE_SECURE` | `false` | Set `true` only when serving over HTTPS |
 
-Security notes: JWT is delivered as an `httpOnly; Secure; SameSite=Lax` cookie (never readable by JS), logout revokes the token's `jti` server-side, X-Forwarded-For is trusted only from proxy peers, multipart uploads are capped at 25 MB, and the frontend is served over HTTPS (self-signed dev certificate).
+Security notes: JWT is delivered as an `httpOnly; SameSite=Lax` cookie (never readable by JS; add `Secure` via `COOKIE_SECURE=true` when using HTTPS), logout revokes the token's `jti` server-side, X-Forwarded-For is trusted only from proxy peers, and multipart uploads are capped at 25 MB. The web app is currently served over plain HTTP on `:3000` — put a TLS proxy in front for production.
 
 ## Modules & endpoints
 

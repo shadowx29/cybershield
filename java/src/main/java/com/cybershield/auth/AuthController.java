@@ -2,6 +2,7 @@ package com.cybershield.auth;
 import java.time.Instant;
 
 import com.cybershield.common.*;
+import org.springframework.beans.factory.annotation.Value;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
@@ -17,6 +18,7 @@ import java.util.*;
 @RequestMapping("/api/auth")
 class AuthController {
     final JdbcTemplate db; final Jwt jwt; final BCryptPasswordEncoder enc = new BCryptPasswordEncoder();
+    @Value("${app.cookie-secure:false}") boolean cookieSecure;
     AuthController(JdbcTemplate db, Jwt jwt) { this.db = db; this.jwt = jwt; }
 
     static final String SELECT = "SELECT id::text, username, email, role, password_hash, two_factor_secret, two_factor_enabled, security_score FROM java_users";
@@ -44,7 +46,7 @@ class AuthController {
         String token = jwt.sign(uid, role);
         // httpOnly + Secure + SameSite=Lax: JavaScript cannot read the token.
         res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("cs_token", token)
-                .httpOnly(true).secure(true).sameSite("Lax").path("/").maxAge(24 * 3600).build().toString());
+                .httpOnly(true).secure(cookieSecure).sameSite("Lax").path("/").maxAge(24 * 3600).build().toString());
         return Api.ok("message", "Login successful", "user", publicUser(u));
     }
 
@@ -52,7 +54,7 @@ class AuthController {
     Map<String, Object> logout(HttpServletRequest req, HttpServletResponse res) {
         Object jti = req.getAttribute("jti");
         if (jti != null) db.update("INSERT INTO java_revoked_tokens(jti,expires_at) VALUES(?, NOW() + INTERVAL '1 day') ON CONFLICT DO NOTHING", String.valueOf(jti));
-        res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("cs_token", "").httpOnly(true).secure(true)
+        res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("cs_token", "").httpOnly(true).secure(cookieSecure)
                 .sameSite("Lax").path("/").maxAge(0).build().toString());
         return Api.ok("message", "Signed out");
     }

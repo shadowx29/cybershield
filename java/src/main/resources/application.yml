@@ -22,4 +22,6 @@ jwt:
   # Required in production — no default. Set JWT_SECRET in the environment.
   secret: ${JWT_SECRET}
 app:
-  cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173,https://localhost}
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+  # Set true only when serving over HTTPS
+  cookie-secure: ${COOKIE_SECURE:false}
