@@ -40,6 +40,20 @@ services:
     networks:
       - shield-java-network
 
+  # Frontend joined to the Java backend through nginx (/api -> java-app:8080)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ""   # same-origin; nginx proxies /api and /ws
+    ports:
+      - "3000:8080"
+    depends_on:
+      - java-app
+    networks:
+      - shield-java-network
+
 networks:
   shield-java-network:
     driver: bridge
