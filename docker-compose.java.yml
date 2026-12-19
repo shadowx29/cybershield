@@ -1,0 +1,48 @@
+# CyberShield AI — Java backend stack (runs ALONGSIDE the Rust stack)
+# Rust: docker-compose.rust.yml (ports 8081 / 5432)
+# Java: this file               (ports 8082 / 5433)
+# Usage: sg docker -c 'docker compose -f docker-compose.java.yml up -d --build'
+
+services:
+  postgres-java:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cybershield
+      POSTGRES_PASSWORD: cybershield
+      POSTGRES_DB: cybershield_java
+    ports:
+      - "5433:5432"
+    volumes:
+      - javapgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cybershield -d cybershield_java"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - shield-java-network
+
+  java-app:
+    build:
+      context: ./java
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres-java:5432/cybershield_java
+      DB_USER: cybershield
+      DB_PASSWORD: cybershield
+      JWT_SECRET: ${JWT_SECRET:-cybershield-java-secret-change-in-production}
+      PORT: "8080"
+    ports:
+      - "8082:8080"
+    depends_on:
+      postgres-java:
+        condition: service_healthy
+    networks:
+      - shield-java-network
+
+networks:
+  shield-java-network:
+    driver: bridge
+
+volumes:
+  javapgdata:
