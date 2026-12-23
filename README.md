@@ -36,9 +36,11 @@ sg docker -c 'docker compose -f docker-compose.java.yml -f docker-compose.cloudf
 **Quick test without an account (temporary `trycloudflare.com` URL):**
 ```bash
 sg docker -c 'docker compose -f docker-compose.java.yml up -d --build'
-sg docker -c 'docker run --rm --network cybershield_shield-java-network cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://frontend:80'
+sg docker -c 'docker run -d --name cybershield-tunnel --network cybershield_shield-java-network cloudflare/cloudflared:latest tunnel --no-autoupdate --protocol http2 --url http://frontend:80'
+sleep 12
+sg docker -c 'docker logs cybershield-tunnel' | grep trycloudflare
 ```
-Copy the `https://<name>.trycloudflare.com` URL printed in the logs. Set `COOKIE_SECURE=true` in `.env` and recreate `java-app` if you want the cookie marked `Secure` over HTTPS.
+Copy the `https://<name>.z1.trycloudflare.com` URL from the logs (`--protocol http2` avoids QUIC/UDP DNS issues on some networks). Set `COOKIE_SECURE=true` in `.env` and recreate `java-app` if you want the cookie marked `Secure` over HTTPS. Stop the tunnel with `sg docker -c 'docker rm -f cybershield-tunnel'`.
 
 nginx uses `CF-Connecting-IP` when present so per-IP rate limiting still works behind the tunnel.
 
