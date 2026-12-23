@@ -29,9 +29,9 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override public void addCorsMappings(CorsRegistry r) {
         r.addMapping("/**")
-                .allowedOriginPatterns(origins())
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("Content-Type", "Authorization", "X-Requested-With")
+                .allowedOriginPatterns("*")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
+                .allowedHeaders("*")
                 .allowCredentials(true)
                 .maxAge(3600);
     }

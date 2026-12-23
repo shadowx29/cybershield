@@ -185,7 +185,7 @@ class WsConfig implements WebSocketConfigurer {
     String origins;
     @Override public void registerWebSocketHandlers(WebSocketHandlerRegistry r){
         r.addHandler(new AlertSocket(), "/api/v1/ws/alerts")
-                .setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).toArray(String[]::new));
+                .setAllowedOriginPatterns("*");
     }
 }
 class AlertSocket extends TextWebSocketHandler {
