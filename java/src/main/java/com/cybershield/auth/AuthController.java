@@ -23,6 +23,10 @@ class AuthController {
 
     static final String SELECT = "SELECT id, username, email, role, password_hash, two_factor_secret, two_factor_enabled, security_score FROM java_users";
 
+    boolean secureCookie(HttpServletRequest req) {
+        return cookieSecure || "https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto"));
+    }
+
     @PostMapping("/register")
     ResponseEntity<Map<String, Object>> register(@RequestBody Map<String, Object> b) {
         String username = str(b, "username"), email = str(b, "email"), pass = str(b, "password");
@@ -35,7 +39,7 @@ class AuthController {
     }
 
     @PostMapping("/login")
-    Map<String, Object> login(@RequestBody Map<String, Object> b, HttpServletResponse res) {
+    Map<String, Object> login(@RequestBody Map<String, Object> b, HttpServletRequest req, HttpServletResponse res) {
         String who = str(b, "username_or_email"), pass = str(b, "password"), code = str(b, "totp_code");
         List<Map<String, Object>> rows = db.queryForList(SELECT + " WHERE username=? OR email=? LIMIT 1", who, who);
         if (rows.isEmpty() || !enc.matches(pass, str(rows.get(0), "password_hash"))) throw new ApiException(401, "Invalid credentials");
@@ -46,7 +50,7 @@ class AuthController {
         String token = jwt.sign(uid, role);
         // httpOnly + Secure + SameSite=Lax: JavaScript cannot read the token.
         res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("cs_token", token)
-                .httpOnly(true).secure(cookieSecure).sameSite("Lax").path("/").maxAge(24 * 3600).build().toString());
+                .httpOnly(true).secure(secureCookie(req)).sameSite("Lax").path("/").maxAge(24 * 3600).build().toString());
         return Api.ok("message", "Login successful", "user", publicUser(u));
     }
 
@@ -54,7 +58,7 @@ class AuthController {
     Map<String, Object> logout(HttpServletRequest req, HttpServletResponse res) {
         Object jti = req.getAttribute("jti");
         if (jti != null) db.update("INSERT IGNORE INTO java_revoked_tokens(jti,expires_at) VALUES(?, NOW() + INTERVAL 1 DAY)", String.valueOf(jti));
-        res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("cs_token", "").httpOnly(true).secure(cookieSecure)
+        res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("cs_token", "").httpOnly(true).secure(secureCookie(req))
                 .sameSite("Lax").path("/").maxAge(0).build().toString());
         return Api.ok("message", "Signed out");
     }
