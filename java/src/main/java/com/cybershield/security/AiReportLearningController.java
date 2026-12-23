@@ -52,37 +52,37 @@ class ReportController {
     ReportController(JdbcTemplate db){this.db=db;}
     @PostMapping("/incident") ResponseEntity<Map<String,Object>> incident(HttpServletRequest req,@RequestBody Map<String,Object> b) throws Exception {
         String uid=Api.requireUid(req);String id=UUID.randomUUID().toString();
-        db.update("INSERT INTO java_reports(id,user_id,report_type,title,description,severity,details) VALUES(?::uuid,?::uuid,?,?,?,?,CAST(? AS jsonb))",
+        db.update("INSERT INTO java_reports(id,user_id,report_type,title,description,severity,details) VALUES(?,?,?,?,?,?,?)",
                 id,uid,Core.s(b,"report_type"),Core.s(b,"title"),Core.s(b,"description"),Core.s(b,"severity"),JSON.writeValueAsString(b));
         return Api.created("message","Report submitted","report_id",id,"status","submitted","helpline","1930");
     }
     @PostMapping("/evidence") Map<String,Object> evidence(HttpServletRequest req,@RequestBody Map<String,Object> b){
         String uid=Api.requireUid(req);
-        db.update("INSERT INTO java_evidence(report_id,filename,file_hash,file_size,mime_type) VALUES(?::uuid,?,?,?,?)",
-                Core.s(b,"report_id"),Core.s(b,"filename"),Core.s(b,"file_data_base64").isEmpty()?UUID.randomUUID().toString():Core.s(b,"file_data_base64"),Long.parseLong(String.valueOf(b.getOrDefault("file_size",0))),Core.s(b,"mime_type"));
+        db.update("INSERT INTO java_evidence(id,report_id,filename,file_hash,file_size,mime_type) VALUES(?,?,?,?,?,?)",
+                UUID.randomUUID().toString(),Core.s(b,"report_id"),Core.s(b,"filename"),Core.s(b,"file_data_base64").isEmpty()?UUID.randomUUID().toString():Core.s(b,"file_data_base64"),Long.parseLong(String.valueOf(b.getOrDefault("file_size",0))),Core.s(b,"mime_type"));
         return Core.ok("message","Evidence uploaded","evidence_id",UUID.randomUUID().toString());
     }
     @PostMapping("/website") Map<String,Object> website(HttpServletRequest req,@RequestBody Map<String,Object> b){
         String uid=Api.requireUid(req),id=UUID.randomUUID().toString();
-        db.update("INSERT INTO java_reports(id,user_id,report_type,title,description,severity) VALUES(?::uuid,?::uuid,'phishing',?,?,'medium')",id,uid,Core.s(b,"url"),Core.s(b,"reason"));
+        db.update("INSERT INTO java_reports(id,user_id,report_type,title,description,severity) VALUES(?,?,'phishing',?,?,'medium')",id,uid,Core.s(b,"url"),Core.s(b,"reason"));
         return Core.ok("message","Website reported","report_id",id);
     }
     @PostMapping("/financial") Map<String,Object> financial(HttpServletRequest req,@RequestBody Map<String,Object> b){
         String uid=Api.requireUid(req),id=UUID.randomUUID().toString();
-        db.update("INSERT INTO java_reports(id,user_id,report_type,title,description,severity) VALUES(?::uuid,?::uuid,'financial',?,?,'high')",id,uid,Core.s(b,"fraud_type"),Core.s(b,"description"));
+        db.update("INSERT INTO java_reports(id,user_id,report_type,title,description,severity) VALUES(?,?,'financial',?,?,'high')",id,uid,Core.s(b,"fraud_type"),Core.s(b,"description"));
         return Core.ok("message","Financial fraud reported","report_id",id,"helpline","1930");
     }
     @GetMapping("/{id}") Map<String,Object> get(HttpServletRequest req,@PathVariable String id){
         Api.requireUid(req);
-        List<Map<String,Object>> r=db.queryForList("SELECT id::text,report_type,title,description,status,severity,created_at FROM java_reports WHERE id=?::uuid",id);
+        List<Map<String,Object>> r=db.queryForList("SELECT id,report_type,title,description,status,severity,created_at FROM java_reports WHERE id=?",id);
         if(r.isEmpty())throw new ApiException(404,"Report not found");return Core.ok("report",r.get(0));
     }
     @PutMapping("/{id}/status") Map<String,Object> status(HttpServletRequest req,@PathVariable String id,@RequestBody Map<String,Object> b){
-        Api.requireUid(req);db.update("UPDATE java_reports SET status=? WHERE id=?::uuid",Core.s(b,"status"),id);return Core.ok("message","Status updated","status",Core.s(b,"status"));
+        Api.requireUid(req);db.update("UPDATE java_reports SET status=? WHERE id=?",Core.s(b,"status"),id);return Core.ok("message","Status updated","status",Core.s(b,"status"));
     }
     @GetMapping("/{id}/pdf") ResponseEntity<byte[]> pdf(HttpServletRequest req,@PathVariable String id){
         Api.requireUid(req);
-        List<Map<String,Object>> r=db.queryForList("SELECT report_type,title,description,status,severity,created_at FROM java_reports WHERE id=?::uuid",id);
+        List<Map<String,Object>> r=db.queryForList("SELECT report_type,title,description,status,severity,created_at FROM java_reports WHERE id=?",id);
         String title=r.isEmpty()?"CyberShield AI Report":Core.s(r.get(0),"title");
         String body="CyberShield AI - Incident Report%nReport ID: "+id+"%nTitle: "+title+"%nGenerated: "+Instant.now()+"%nCyber Fraud Helpline: 1930 | Emergency: 112";
         byte[] pdf=tinyPdf(body.replace("%n","\\n"));
@@ -135,7 +135,7 @@ class LearningController {
     @GetMapping("/courses") Map<String,Object> list(HttpServletRequest req){
         String uid=Api.uid(req);List<Map<String,Object>> cs=new ArrayList<>();
         for(Map<String,Object> c:courses()){Map<String,Object> x=new LinkedHashMap<>(c);
-            Integer en=uid==null?0:db.queryForObject("SELECT count(*) FROM java_events WHERE user_id=?::uuid AND event_type='enroll' AND detail=?",Integer.class,uid,c.get("id"));
+            Integer en=uid==null?0:db.queryForObject("SELECT count(*) FROM java_events WHERE user_id=? AND event_type='enroll' AND detail=?",Integer.class,uid,c.get("id"));
             x.put("enrolled",en!=null&&en>0);cs.add(x);}
         return Core.ok("courses",cs,"total",cs.size());
     }
@@ -143,11 +143,11 @@ class LearningController {
         return courses().stream().filter(c->id.equals(c.get("id"))).findFirst().map(c->Core.ok("course",c)).orElseThrow(()->new ApiException(404,"Course not found"));
     }
     @PostMapping("/enroll") Map<String,Object> enroll(HttpServletRequest req,@RequestBody Map<String,Object> b){
-        String uid=Api.requireUid(req);db.update("INSERT INTO java_events(user_id,event_type,detail) VALUES(?::uuid,'enroll',?)",uid,Core.s(b,"course_id"));
+        String uid=Api.requireUid(req);db.update("INSERT INTO java_events(id,user_id,event_type,detail) VALUES(?,?,'enroll',?)",UUID.randomUUID().toString(),uid,Core.s(b,"course_id"));
         return Core.ok("message","Enrolled in course","course_id",Core.s(b,"course_id"));
     }
     @GetMapping("/progress") Map<String,Object> progress(HttpServletRequest req){
-        String uid=Api.requireUid(req);return Core.ok("courses",db.queryForList("SELECT detail AS course_id,created_at FROM java_events WHERE user_id=?::uuid AND event_type IN ('enroll','quiz_pass')",uid),"completed",0);
+        String uid=Api.requireUid(req);return Core.ok("courses",db.queryForList("SELECT detail AS course_id,created_at FROM java_events WHERE user_id=? AND event_type IN ('enroll','quiz_pass')",uid),"completed",0);
     }
     @GetMapping("/quiz/{course_id}") Map<String,Object> quiz(@PathVariable String course_id){
         Map<String,Object> c=courses().stream().filter(x->course_id.equals(x.get("id"))).findFirst().orElseThrow(()->new ApiException(404,"Course not found"));
@@ -162,17 +162,17 @@ class LearningController {
         for(Map<String,Object> a:answers){int i=Integer.parseInt(String.valueOf(a.getOrDefault("question_index",0)));String ans=String.valueOf(a.get("answer"));
             if(i<quiz.size()){boolean ok=String.valueOf(quiz.get(i).get("correct")).equals(ans);if(ok)correct++;results.add(Api.map("question_index",i,"correct",ok,"your_answer",ans));}}
         int pct=quiz.isEmpty()?0:correct*100/quiz.size();
-        if(pct>=70)db.update("INSERT INTO java_events(user_id,event_type,detail,risk_score) VALUES(?::uuid,'quiz_pass',?,?)",uid,course_id,pct);
+        if(pct>=70)db.update("INSERT INTO java_events(id,user_id,event_type,detail,risk_score) VALUES(?,?,'quiz_pass',?,?)",UUID.randomUUID().toString(),uid,course_id,pct);
         return Core.ok("correct",correct,"total",quiz.size(),"score_percentage",pct,"passed",pct>=70,"results",results);
     }
     @GetMapping("/ctf") Map<String,Object> ctf(){return Core.ok("challenges",List.of(Api.map("id","ctf-1","title","Spot the lookalike","description","Which domain is fake?","points",50),Api.map("id","ctf-2","title","The urgent message","description","Find the pressure tactic.","points",50)));}
     @PostMapping("/ctf/{id}") Map<String,Object> solve(HttpServletRequest req,@PathVariable String id,@RequestBody Map<String,Object> b){
         String uid=Api.requireUid(req);boolean ok=Core.s(b,"flag").equalsIgnoreCase("SHIELD{lookalike}");
-        if(ok)db.update("INSERT INTO java_events(user_id,event_type,detail,risk_score) VALUES(?::uuid,'ctf',?,50)",uid,id);
+        if(ok)db.update("INSERT INTO java_events(id,user_id,event_type,detail,risk_score) VALUES(?,?,'ctf',?,50)",UUID.randomUUID().toString(),uid,id);
         return Core.ok("correct",ok,"message",ok?"Flag accepted!":"Try again.","points",ok?50:0);
     }
     @GetMapping("/certificate/{course_id}") Map<String,Object> certificate(HttpServletRequest req,@PathVariable String course_id){
-        String uid=Api.requireUid(req);Integer n=db.queryForObject("SELECT count(*) FROM java_events WHERE user_id=?::uuid AND event_type='quiz_pass' AND detail=?",Integer.class,uid,course_id);
+        String uid=Api.requireUid(req);Integer n=db.queryForObject("SELECT count(*) FROM java_events WHERE user_id=? AND event_type='quiz_pass' AND detail=?",Integer.class,uid,course_id);
         return Core.ok("issued",n!=null&&n>0,"course_id",course_id,"recipient",Api.uid(req),"issued_at",n!=null&&n>0?Instant.now().toString():"—","certificate_id","CS-"+course_id.toUpperCase());
     }
 }

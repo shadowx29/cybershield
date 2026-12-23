@@ -26,7 +26,7 @@ class ScanUtil {
     static void record(JdbcTemplate db, HttpServletRequest req, String type, String detail, int score) {
         String uid = Api.uid(req);
         if (uid == null) return;
-        try { db.update("INSERT INTO java_events(user_id,event_type,detail,risk_score) VALUES(?::uuid,?,?,?)", uid, type, detail, score); } catch (Exception ignored) {}
+        try { db.update("INSERT INTO java_events(id,user_id,event_type,detail,risk_score) VALUES(?,?,?,?,?)", UUID.randomUUID().toString(), uid, type, detail, score); } catch (Exception ignored) {}
     }
     static Map<String, Object> ok(Object... kv) {
         LinkedHashMap<String, Object> r = new LinkedHashMap<>();

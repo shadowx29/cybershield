@@ -1,24 +1,25 @@
 # CyberShield AI — Java backend stack (runs ALONGSIDE the Rust stack)
 # Rust: docker-compose.rust.yml (ports 8081 / 5432)
-# Java: this file               (ports 8082 / 5433)
+# Java: this file               (ports 8082 / 3307)
 # Usage: sg docker -c 'docker compose -f docker-compose.java.yml up -d --build'
 
 services:
-  postgres-java:
-    image: postgres:16-alpine
+  mysql-java:
+    image: mysql:8.0
     environment:
-      POSTGRES_USER: cybershield
-      POSTGRES_PASSWORD: cybershield
-      POSTGRES_DB: cybershield_java
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_USER: cybershield
+      MYSQL_PASSWORD: cybershield
+      MYSQL_DATABASE: cybershield_java
     ports:
-      - "5433:5432"
+      - "3307:3306"
     volumes:
-      - javapgdata:/var/lib/postgresql/data
+      - javamysqldata:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cybershield -d cybershield_java"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -prootpassword --silent"]
       interval: 5s
-      timeout: 3s
-      retries: 10
+      timeout: 5s
+      retries: 20
     networks:
       - shield-java-network
 
@@ -27,7 +28,7 @@ services:
       context: ./java
       dockerfile: Dockerfile
     environment:
-      DATABASE_URL: jdbc:postgresql://postgres-java:5432/cybershield_java
+      DATABASE_URL: jdbc:mysql://mysql-java:3306/cybershield_java?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: cybershield
       DB_PASSWORD: cybershield
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}
@@ -37,7 +38,7 @@ services:
     ports:
       - "8082:8080"
     depends_on:
-      postgres-java:
+      mysql-java:
         condition: service_healthy
     networks:
       - shield-java-network
@@ -61,4 +62,4 @@ networks:
     driver: bridge
 
 volumes:
-  javapgdata:
+  javamysqldata:

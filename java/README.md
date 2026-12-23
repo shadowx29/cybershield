@@ -5,7 +5,7 @@ Full Java port of the Rust backend, **running alongside it** — no Rust service
 | Stack | Ports | Database |
 |---|---|---|
 | Rust (existing) | API `8081`, Postgres `5432` | `cybershield` |
-| **Java (this)** | API `8082`, Postgres `5433` | `cybershield_java` |
+| **Java (this)** | API `8082`, MySQL `3307` | `cybershield_java` |
 
 ## Run
 
@@ -16,20 +16,20 @@ curl http://localhost:8082/health
 ```
 
 Multi-stage Dockerfile: `maven:3.9-eclipse-temurin-17-alpine` (build) → `eclipse-temurin:17-jre-alpine` (runtime).
-Migrations are applied from `src/main/resources/schema.sql` on startup (`java_users`, `java_events`, `java_reports`, `java_evidence`).
+Migrations are applied from `src/main/resources/schema.sql` on startup (`java_users`, `java_events`, `java_revoked_tokens`, `java_reports`, `java_evidence`).
 
 ## Environment
 
 | Var | Default | Description |
 |---|---|---|
 | `PORT` | `8080` (container) / `8082` (host) | HTTP port |
-| `DATABASE_URL` | localhost JDBC URL | Postgres connection |
+| `DATABASE_URL` | `jdbc:mysql://localhost:3307/cybershield_java?...` | MySQL JDBC connection |
 | `DB_USER` / `DB_PASSWORD` | `cybershield` | DB credentials |
 | `JWT_SECRET` | **required** | HMAC signing key — set in `.env` (`openssl rand -hex 32`) |
 | `CORS_ORIGINS` | `http://localhost:3000,...` | Allowed CORS + WebSocket origins |
 | `COOKIE_SECURE` | `false` | Set `true` only when serving over HTTPS |
 
-Security notes: JWT is delivered as an `httpOnly; SameSite=Lax` cookie (never readable by JS; add `Secure` via `COOKIE_SECURE=true` when using HTTPS), logout revokes the token's `jti` server-side, X-Forwarded-For is trusted only from proxy peers, and multipart uploads are capped at 25 MB. The web app is currently served over plain HTTP on `:3000` — put a TLS proxy in front for production.
+Security notes: JWT is delivered as an `httpOnly; SameSite=Lax` cookie (never readable by JS; add `Secure` via `COOKIE_SECURE=true` when using HTTPS), logout revokes the token's `jti` server-side, X-Forwarded-For is trusted only from proxy peers, and multipart uploads are capped at 25 MB. The web app is currently served over plain HTTP on `:8089` — put a TLS proxy in front for production.
 
 ## Modules & endpoints
 

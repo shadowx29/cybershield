@@ -4,10 +4,10 @@ server:
     max-swallow-size: 26MB
 spring:
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/cybershield}
+    url: ${DATABASE_URL:jdbc:mysql://localhost:3307/cybershield_java?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     username: ${DB_USER:cybershield}
     password: ${DB_PASSWORD:cybershield}
-    driver-class-name: org.postgresql.Driver
+    driver-class-name: com.mysql.cj.jdbc.Driver
   sql:
     init:
       mode: always
