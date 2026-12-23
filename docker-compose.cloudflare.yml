@@ -1,0 +1,23 @@
+# Cloudflare Tunnel overlay for the Java web stack.
+# Usage (own domain, permanent):
+#   export TUNNEL_TOKEN=<token from Cloudflare Zero Trust -> Tunnels>
+#   sg docker -c 'docker compose -f docker-compose.java.yml -f docker-compose.cloudflare.yml up -d --build'
+#
+# Usage (no account, temporary trycloudflare.com URL):
+#   sg docker -c 'docker compose -f docker-compose.java.yml -f docker-compose.cloudflare.yml up -d --build frontend java-app mysql-java'
+#   sg docker -c 'docker run --rm --network cybershield_shield-java-network cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://frontend:80'
+#
+# For HTTPS through Cloudflare set COOKIE_SECURE=true in .env
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cybershield-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env or export it}
+    depends_on:
+      - frontend
+    networks:
+      - shield-java-network

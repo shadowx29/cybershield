@@ -21,14 +21,33 @@ openssl rand -hex 32
 
 Both backends **refuse to start without `JWT_SECRET`** — there is no default secret.
 
+## Cloudflare Tunnel (expose the web app publicly)
+
+Cloudflare does not run Spring Boot/MySQL directly; a `cloudflared` tunnel publishes your local stack over Cloudflare HTTPS.
+
+**Permanent (your own domain on Cloudflare):**
+1. Cloudflare Zero Trust → **Networks → Tunnels → Create a tunnel** (Docker), copy the token
+2. In `.env` set `TUNNEL_TOKEN=<token>` and `COOKIE_SECURE=true`, and point the tunnel's public hostname at `http://frontend:80` (port 80, HTTP origin — Cloudflare terminates TLS)
+3. Run:
+```bash
+sg docker -c 'docker compose -f docker-compose.java.yml -f docker-compose.cloudflare.yml up -d --build'
+```
+
+**Quick test without an account (temporary `trycloudflare.com` URL):**
+```bash
+sg docker -c 'docker compose -f docker-compose.java.yml up -d --build'
+sg docker -c 'docker run --rm --network cybershield_shield-java-network cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://frontend:80'
+```
+Copy the `https://<name>.trycloudflare.com` URL printed in the logs. Set `COOKIE_SECURE=true` in `.env` and recreate `java-app` if you want the cookie marked `Secure` over HTTPS.
+
+nginx uses `CF-Connecting-IP` when present so per-IP rate limiting still works behind the tunnel.
+
 ## Security
 
-- JWT in `httpOnly; Secure; SameSite=Lax` cookie — JavaScript cannot read it
+- JWT in `httpOnly; SameSite=Lax` cookie (add `Secure` with `COOKIE_SECURE=true` when serving over HTTPS) — JavaScript cannot read it
 - Server-side token revocation on logout (`jti` denylist)
 - BCrypt password hashing, real TOTP 2FA, role-based admin guard
-- Allowlisted CORS + WebSocket origins (no wildcard)
-- `X-Forwarded-For` trusted only from proxy peers; per-IP rate limiting
-- 25 MB upload cap, HTTPS with HSTS/security headers (self-signed dev cert — replace in production)
+- CORS echoes browser origin with credentials for local/preview/tunnel access; 25 MB upload cap; per-IP rate limiting
 
 ## CI
 
