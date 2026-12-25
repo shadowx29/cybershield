@@ -45,9 +45,18 @@ export default function Landing() {
         </div>
       </header>
 
-      <section className="bg-gradient-to-b from-[#0F2739] to-[#04131D] px-6 md:px-12 pt-16 pb-14">
-        <div className="max-w-[1240px] mx-auto grid lg:grid-cols-2 gap-12 items-center">
-          <div>
+      <section id="cameras" className="relative overflow-hidden min-h-[calc(100vh-68px)] flex items-center bg-gradient-to-b from-[#0F2739] to-[#04131D] px-6 md:px-12 py-16">
+        {/* Full-screen 3D scene as the hero background */}
+        <div className="absolute inset-0 z-0">
+          <Suspense fallback={null}>
+            <ThreeCameras background />
+          </Suspense>
+        </div>
+        {/* Soft scrim keeps the headline readable while the scene stays visible on the right */}
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(4,19,29,0.92)_0%,rgba(4,19,29,0.86)_58%,rgba(4,19,29,0.40)_100%)] lg:bg-[linear-gradient(90deg,rgba(4,19,29,0.94)_0%,rgba(4,19,29,0.86)_26%,rgba(4,19,29,0.34)_46%,rgba(4,19,29,0)_62%)]" />
+
+        <div className="relative z-10 w-full max-w-[1240px] mx-auto grid lg:grid-cols-2 gap-12 items-center pointer-events-none">
+          <div className="pointer-events-auto">
             <div className="text-[11px] font-bold tracking-[0.14em] text-primary flex items-center gap-2 mb-5">
               <span className="w-2 h-2 bg-primary rotate-45" /> THE PERSONAL CYBER DEFENSE PLATFORM
             </div>
@@ -66,11 +75,7 @@ export default function Landing() {
               <span>PRIVATE BY DESIGN</span><span className="text-gray-300">/</span><span>BUILT FOR EVERYDAY SAFETY</span>
             </div>
           </div>
-          <div id="cameras" className="relative w-full">
-            <Suspense fallback={<div className="w-full h-[360px] sm:h-[420px] lg:h-[500px]" />}>
-              <ThreeCameras />
-            </Suspense>
-          </div>
+          <div className="hidden lg:block" aria-hidden="true" />
         </div>
       </section>
 
