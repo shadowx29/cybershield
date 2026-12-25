@@ -3,10 +3,10 @@ import { Routes, Route, NavLink, useLocation, useNavigate, Navigate } from 'reac
 import {
   LayoutDashboard, MessageSquareWarning, Globe2, Smartphone, QrCode, CreditCard,
   ShieldAlert, Radar, Network, FileSearch, Sparkles, BookOpen, FileText, UsersRound,
-  Bell, ChevronDown, Menu, X,
+  Bell, ChevronDown, Menu, X, User, ShieldCheck, LogOut,
 } from 'lucide-react';
 import { Logo, Toaster } from './components';
-import { apiAuth, logout } from './api';
+import { api, apiAuth, logout, toast } from './api';
 import Landing from './pages/Landing';
 import { Login, Register, TwoFactorSetup } from './pages/Auth';
 import Dashboard from './pages/Dashboard';
@@ -39,6 +39,102 @@ const groups = [
   { label: 'ADMIN', items: [{ to: '/app/admin', label: 'Admin console', icon: UsersRound }] },
 ];
 
+function ProfileMenu({ name }: { name: string }) {
+  const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profile, setProfile] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const nav = useNavigate();
+  const loc = useLocation();
+  const ref = React.useRef<HTMLDivElement>(null);
+  const user = apiAuth.user();
+
+  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => {
+    const onDoc = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, []);
+
+  const openProfile = async () => {
+    setOpen(false);
+    setProfileOpen(true);
+    setLoading(true);
+    try {
+      const r = await api('/api/auth/profile');
+      setProfile(r.user || r);
+    } catch (e: any) {
+      toast(e.message || 'Could not load profile', 'error');
+    } finally { setLoading(false); }
+  };
+
+  const signOut = async () => {
+    setOpen(false);
+    await logout();
+    nav('/login');
+  };
+
+  return (
+    <div className="relative" ref={ref}>
+      <button className="flex items-center gap-2.5" onClick={() => setOpen(o => !o)} title="Account menu">
+        <span className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xs font-bold">
+          {name.slice(0, 2).toUpperCase()}
+        </span>
+        <span className="text-[13px] font-semibold hidden sm:block">{name}</span>
+        <ChevronDown size={14} className={`text-muted hidden sm:block transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-[calc(100%+10px)] w-60 bg-white border border-line rounded-xl shadow-lg py-2 z-50">
+          <div className="px-4 py-2.5 border-b border-line">
+            <div className="text-[13px] font-semibold text-ink truncate">{user.username || name}</div>
+            <div className="text-[12px] text-muted truncate">{user.email || ''}</div>
+            {user.role && <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wide text-primary bg-primary-tint px-1.5 py-0.5 rounded">{user.role}</span>}
+          </div>
+          <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-ink hover:bg-gray-50" onClick={openProfile}>
+            <User size={15} /> Profile
+          </button>
+          <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-ink hover:bg-gray-50" onClick={() => { setOpen(false); nav('/setup-2fa'); }}>
+            <ShieldCheck size={15} /> Security &amp; 2FA
+          </button>
+          <div className="my-1.5 border-t border-line" />
+          <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-risk-high hover:bg-red-50" onClick={signOut}>
+            <LogOut size={15} /> Sign out
+          </button>
+        </div>
+      )}
+
+      {profileOpen && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[60] px-4" onClick={() => setProfileOpen(false)}>
+          <div className="bg-white rounded-xl border border-line shadow-lg w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-[17px] font-bold">Your profile</h2>
+              <button className="text-muted hover:text-ink" onClick={() => setProfileOpen(false)}><X size={18} /></button>
+            </div>
+            {loading ? (
+              <div className="text-sm text-muted py-8 text-center">Loading…</div>
+            ) : profile ? (
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between gap-3"><span className="text-muted">Username</span><span className="font-semibold">{profile.username}</span></div>
+                <div className="flex justify-between gap-3"><span className="text-muted">Email</span><span className="font-semibold break-all text-right">{profile.email}</span></div>
+                <div className="flex justify-between gap-3"><span className="text-muted">Role</span><span className="font-semibold uppercase">{profile.role}</span></div>
+                <div className="flex justify-between gap-3"><span className="text-muted">Security score</span><span className="font-semibold">{profile.security_score ?? '—'}</span></div>
+                <div className="flex justify-between gap-3"><span className="text-muted">Two-factor auth</span><span className="font-semibold">{profile.two_factor_enabled ? 'Enabled' : 'Disabled'}</span></div>
+                <div className="pt-3 flex gap-2">
+                  <button className="btn-outline flex-1" onClick={() => { setProfileOpen(false); nav('/setup-2fa'); }}>Manage 2FA</button>
+                  <button className="btn-primary flex-1" onClick={() => setProfileOpen(false)}>Close</button>
+                </div>
+              </div>
+            ) : (
+              <div className="text-sm text-muted py-8 text-center">No profile data</div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
@@ -62,13 +158,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             <Bell size={19} />
             <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-risk-high text-white text-[10px] font-bold flex items-center justify-center">3</span>
           </button>
-          <button className="flex items-center gap-2.5" onClick={async () => { await logout(); nav('/login'); }}>
-            <span className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xs font-bold">
-              {name.slice(0, 2).toUpperCase()}
-            </span>
-            <span className="text-[13px] font-semibold hidden sm:block">{name}</span>
-            <ChevronDown size={14} className="text-muted hidden sm:block" />
-          </button>
+          <ProfileMenu name={name} />
         </div>
       </header>
 

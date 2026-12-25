@@ -166,8 +166,8 @@ export function TwoFactorSetup() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
-    if (!apiAuth.token()) { nav('/login'); return; }
     api('/api/auth/2fa/setup', { method: 'POST' }).then(setData).catch(e => {
+      if (e.status === 401) { nav('/login'); return; }
       if (e.status === 409) { toast('Two-factor authentication is already enabled', 'info'); nav('/app/dashboard'); }
       else setErr(e.message);
     });
