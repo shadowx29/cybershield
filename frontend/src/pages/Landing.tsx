@@ -66,53 +66,11 @@ export default function Landing() {
               <span>PRIVATE BY DESIGN</span><span className="text-gray-300">/</span><span>BUILT FOR EVERYDAY SAFETY</span>
             </div>
           </div>
-          <div className="card !p-0 overflow-hidden shadow-lg">
-            <div className="px-5 py-4 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck size={18} className="text-primary" /> Live protection preview</div>
-              <span className="badge-low">● Example scan</span>
-            </div>
-            <div className="p-5 space-y-4">
-              <div className="flex items-center gap-3 bg-gray-50 rounded-lg px-4 py-3">
-                <Globe2 size={18} className="text-primary" />
-                <span className="mono text-sm flex-1">secure-refund.example</span>
-                <span className="badge-info">URL</span>
-              </div>
-              <div className="flex gap-5 items-center">
-                <div className="w-24 h-24 rounded-xl bg-risk-highbg flex flex-col items-center justify-center shrink-0">
-                  <span className="text-3xl font-bold text-risk-high">86</span>
-                  <span className="text-[10px] font-semibold text-risk-high mt-1">RISK / 100</span>
-                </div>
-                <div>
-                  <div className="font-semibold text-ink">High risk detected</div>
-                  <div className="text-sm text-muted mt-2 flex items-start gap-2">⚠ Lookalike domain</div>
-                  <div className="text-sm text-muted mt-1 flex items-start gap-2">⚠ Urgent request for payment</div>
-                </div>
-              </div>
-              <div className="bg-primary-tint text-primary rounded-lg px-4 py-3 text-sm font-medium flex items-center gap-2">
-                <ShieldCheck size={16} /> Do not enter payment or account details.
-              </div>
-            </div>
+          <div id="cameras" className="relative w-full">
+            <Suspense fallback={<div className="w-full h-[360px] sm:h-[420px] lg:h-[500px]" />}>
+              <ThreeCameras />
+            </Suspense>
           </div>
-        </div>
-      </section>
-
-      <section id="cameras" className="px-6 md:px-12 py-12">
-        <div className="max-w-[1240px] mx-auto">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
-            <div>
-              <div className="text-[11px] font-bold tracking-[0.14em] text-primary mb-2">LIVE 3D PREVIEW</div>
-              <h2 className="text-[26px] md:text-[30px] font-bold tracking-tight">See your defenses from every angle</h2>
-              <p className="text-sm text-muted mt-2 max-w-[600px]">
-                A live three.js field rendered by two cameras at once — orthographic on the left,
-                perspective overview on the right. Press <span className="mono text-ink">O</span> or{' '}
-                <span className="mono text-ink">P</span>, or use the toggle, to switch the active camera.
-              </p>
-            </div>
-            <span className="badge-info">Interactive · WebGL</span>
-          </div>
-          <Suspense fallback={<div className="w-full h-[320px] sm:h-[420px] lg:h-[500px] rounded-xl bg-[#04131D] shadow-card" />}>
-            <ThreeCameras />
-          </Suspense>
         </div>
       </section>
 

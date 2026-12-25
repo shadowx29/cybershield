@@ -94,7 +94,7 @@ export default function ThreeCameras() {
     scene.add(particles);
 
     // ---------- renderer ----------
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
     renderer.setScissorTest(true);
@@ -189,14 +189,14 @@ export default function ThreeCameras() {
       // Left viewport: active camera. Right viewport: perspective overview.
       activeHelper.visible = false;
 
-      renderer.setClearColor(0x04131D, 1);
+      // Transparent clear so the scene blends into the hero gradient (no visible panel/box).
+      renderer.setClearColor(0x000000, 0);
       renderer.setScissor(0, 0, width / 2, height);
       renderer.setViewport(0, 0, width / 2, height);
       renderer.render(scene, activeCamera);
 
       activeHelper.visible = true;
 
-      renderer.setClearColor(0x0A1E2C, 1);
       renderer.setScissor(width / 2, 0, width / 2, height);
       renderer.setViewport(width / 2, 0, width / 2, height);
       renderer.render(scene, camera);
@@ -226,8 +226,8 @@ export default function ThreeCameras() {
   const choose = (next: CameraMode) => apiRef.current?.apply(next);
 
   return (
-    <div className="relative w-full h-[320px] sm:h-[420px] lg:h-[500px] rounded-xl overflow-hidden bg-[#04131D] shadow-card select-none">
-      <div ref={hostRef} className="absolute inset-0" aria-hidden="true" />
+    <div className="relative w-full h-[360px] sm:h-[420px] lg:h-[500px] select-none">
+      <div ref={hostRef} className="absolute inset-0 camera-fade" aria-hidden="true" />
 
       <div className="pointer-events-none absolute top-4 left-4 right-4 flex items-start justify-between gap-3">
         <span className="mono text-[10px] font-bold tracking-[0.14em] text-ink/85 bg-[#04131D]/75 backdrop-blur rounded-md px-2.5 py-1">
@@ -242,7 +242,7 @@ export default function ThreeCameras() {
         <button
           type="button"
           onClick={() => choose('ortho')}
-          className={`text-[11px] font-semibold px-3 py-1.5 rounded-full transition-colors ${mode === 'ortho' ? 'bg-primary text-white' : 'text-muted hover:text-ink'}`}
+          className={`whitespace-nowrap text-[10px] sm:text-[11px] font-semibold px-2.5 sm:px-3 py-1.5 rounded-full transition-colors ${mode === 'ortho' ? 'bg-primary text-white' : 'text-muted hover:text-ink'}`}
           aria-pressed={mode === 'ortho'}
         >
           O · Orthographic
@@ -250,7 +250,7 @@ export default function ThreeCameras() {
         <button
           type="button"
           onClick={() => choose('perspective')}
-          className={`text-[11px] font-semibold px-3 py-1.5 rounded-full transition-colors ${mode === 'perspective' ? 'bg-primary text-white' : 'text-muted hover:text-ink'}`}
+          className={`whitespace-nowrap text-[10px] sm:text-[11px] font-semibold px-2.5 sm:px-3 py-1.5 rounded-full transition-colors ${mode === 'perspective' ? 'bg-primary text-white' : 'text-muted hover:text-ink'}`}
           aria-pressed={mode === 'perspective'}
         >
           P · Perspective
