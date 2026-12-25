@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, ShieldCheck, LockKeyhole, BookOpen, MessageSquareWarning, Globe2,
@@ -6,6 +6,9 @@ import {
   Sparkles, AudioLines, FileText, BookMarked, Flag, LayoutGrid, ChevronRight,
 } from 'lucide-react';
 import { Logo } from '../components';
+
+// three.js is heavy — load the 3D scene as its own chunk so first paint stays fast.
+const ThreeCameras = lazy(() => import('../components/ThreeCameras'));
 
 const features = [
   { icon: MessageSquareWarning, title: 'Fraud analyzer', text: 'Check messages for deception and pressure tactics.' },
@@ -33,6 +36,7 @@ export default function Landing() {
         <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2 text-[13px] font-medium text-muted">
           <a href="#platform" className="hover:text-ink">Platform</a>
           <a href="#features" className="hover:text-ink">Features</a>
+          <a href="#cameras" className="hover:text-ink">3D Demo</a>
           <a href="#learn" className="hover:text-ink">Learn</a>
         </nav>
         <div className="ml-auto flex items-center gap-4">
@@ -89,6 +93,26 @@ export default function Landing() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="cameras" className="px-6 md:px-12 py-12">
+        <div className="max-w-[1240px] mx-auto">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div>
+              <div className="text-[11px] font-bold tracking-[0.14em] text-primary mb-2">LIVE 3D PREVIEW</div>
+              <h2 className="text-[26px] md:text-[30px] font-bold tracking-tight">See your defenses from every angle</h2>
+              <p className="text-sm text-muted mt-2 max-w-[600px]">
+                A live three.js field rendered by two cameras at once — orthographic on the left,
+                perspective overview on the right. Press <span className="mono text-ink">O</span> or{' '}
+                <span className="mono text-ink">P</span>, or use the toggle, to switch the active camera.
+              </p>
+            </div>
+            <span className="badge-info">Interactive · WebGL</span>
+          </div>
+          <Suspense fallback={<div className="w-full h-[320px] sm:h-[420px] lg:h-[500px] rounded-xl bg-[#04131D] shadow-card" />}>
+            <ThreeCameras />
+          </Suspense>
         </div>
       </section>
 
