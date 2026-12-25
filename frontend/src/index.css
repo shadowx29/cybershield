@@ -28,10 +28,10 @@ body { background: #04131D; color: #E6EEF5; font-family: Inter, system-ui, sans-
   .group-label { @apply text-[10px] font-bold tracking-[0.12em] text-gray-400 uppercase px-3 mt-6 mb-2; }
 }
 
-/* Fade the WebGL canvas edges + center seam so the 3D scene melts into the hero background. */
+/* Fade the WebGL canvas edges so the 3D scene melts into the hero background. */
 .camera-fade {
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 44%, transparent 49%, transparent 51%, #000 56%, #000 93%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 44%, transparent 49%, transparent 51%, #000 56%, #000 93%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 62%, transparent 100%);
 }
 
 ::-webkit-scrollbar { width: 9px; height: 9px; }

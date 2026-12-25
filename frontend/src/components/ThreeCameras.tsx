@@ -8,11 +8,10 @@ type CameraApi = {
 };
 
 /**
- * TypeScript/React port of the three.js "webgl_camera" example.
+ * TypeScript/React port of the three.js "webgl_camera" example, single viewport.
  *
- * Two viewports share one scene: the left half renders through the active camera
- * (orthographic or perspective, toggle with O / P or the buttons), the right half
- * always shows the perspective overview camera.
+ * Renders the orbiting wireframe spheres + particle field through one active
+ * camera — perspective or orthographic — switchable with O / P or the toggle.
  */
 export default function ThreeCameras() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -32,26 +31,18 @@ export default function ThreeCameras() {
     // ---------- scene ----------
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(50, 0.5 * aspect, 1, 10000);
-    camera.position.z = 2500;
-
-    const cameraPerspective = new THREE.PerspectiveCamera(50, 0.5 * aspect, 150, 1000);
-    const cameraPerspectiveHelper = new THREE.CameraHelper(cameraPerspective);
-    scene.add(cameraPerspectiveHelper);
+    const cameraPerspective = new THREE.PerspectiveCamera(50, aspect, 150, 1000);
 
     const cameraOrtho = new THREE.OrthographicCamera(
-      0.5 * frustumSize * aspect / -2,
-      0.5 * frustumSize * aspect / 2,
+      -0.5 * frustumSize * aspect,
+      0.5 * frustumSize * aspect,
       frustumSize / 2,
       frustumSize / -2,
       150,
       1000,
     );
-    const cameraOrthoHelper = new THREE.CameraHelper(cameraOrtho);
-    scene.add(cameraOrthoHelper);
 
     let activeCamera: THREE.PerspectiveCamera | THREE.OrthographicCamera = cameraPerspective;
-    let activeHelper: THREE.CameraHelper = cameraPerspectiveHelper;
 
     // Counteract the different front orientation of the cameras vs the rig.
     cameraOrtho.rotation.y = Math.PI;
@@ -97,7 +88,6 @@ export default function ThreeCameras() {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
-    renderer.setScissorTest(true);
     renderer.setAnimationLoop(render);
 
     const canvas = renderer.domElement;
@@ -110,13 +100,7 @@ export default function ThreeCameras() {
 
     // ---------- camera switching ----------
     const applyMode = (next: CameraMode) => {
-      if (next === 'ortho') {
-        activeCamera = cameraOrtho;
-        activeHelper = cameraOrthoHelper;
-      } else {
-        activeCamera = cameraPerspective;
-        activeHelper = cameraPerspectiveHelper;
-      }
+      activeCamera = next === 'ortho' ? cameraOrtho : cameraPerspective;
       setMode(next);
     };
     apiRef.current = { apply: applyMode };
@@ -138,14 +122,11 @@ export default function ThreeCameras() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(width, height, false);
 
-      camera.aspect = 0.5 * aspect;
-      camera.updateProjectionMatrix();
-
-      cameraPerspective.aspect = 0.5 * aspect;
+      cameraPerspective.aspect = aspect;
       cameraPerspective.updateProjectionMatrix();
 
-      cameraOrtho.left = -0.5 * frustumSize * aspect / 2;
-      cameraOrtho.right = 0.5 * frustumSize * aspect / 2;
+      cameraOrtho.left = -0.5 * frustumSize * aspect;
+      cameraOrtho.right = 0.5 * frustumSize * aspect;
       cameraOrtho.top = frustumSize / 2;
       cameraOrtho.bottom = -frustumSize / 2;
       cameraOrtho.updateProjectionMatrix();
@@ -169,37 +150,16 @@ export default function ThreeCameras() {
         cameraPerspective.fov = 35 + 30 * Math.sin(0.5 * r);
         cameraPerspective.far = mesh.position.length();
         cameraPerspective.updateProjectionMatrix();
-
-        cameraPerspectiveHelper.update();
-        cameraPerspectiveHelper.visible = true;
-
-        cameraOrthoHelper.visible = false;
       } else {
         cameraOrtho.far = mesh.position.length();
         cameraOrtho.updateProjectionMatrix();
-
-        cameraOrthoHelper.update();
-        cameraOrthoHelper.visible = true;
-
-        cameraPerspectiveHelper.visible = false;
       }
 
       cameraRig.lookAt(mesh.position);
 
-      // Left viewport: active camera. Right viewport: perspective overview.
-      activeHelper.visible = false;
-
       // Transparent clear so the scene blends into the hero gradient (no visible panel/box).
       renderer.setClearColor(0x000000, 0);
-      renderer.setScissor(0, 0, width / 2, height);
-      renderer.setViewport(0, 0, width / 2, height);
       renderer.render(scene, activeCamera);
-
-      activeHelper.visible = true;
-
-      renderer.setScissor(width / 2, 0, width / 2, height);
-      renderer.setViewport(width / 2, 0, width / 2, height);
-      renderer.render(scene, camera);
     }
 
     // ---------- cleanup ----------
@@ -229,12 +189,9 @@ export default function ThreeCameras() {
     <div className="relative w-full h-[360px] sm:h-[420px] lg:h-[500px] select-none">
       <div ref={hostRef} className="absolute inset-0 camera-fade" aria-hidden="true" />
 
-      <div className="pointer-events-none absolute top-4 left-4 right-4 flex items-start justify-between gap-3">
+      <div className="pointer-events-none absolute top-4 left-4 right-4">
         <span className="mono text-[10px] font-bold tracking-[0.14em] text-ink/85 bg-[#04131D]/75 backdrop-blur rounded-md px-2.5 py-1">
           {mode === 'ortho' ? 'ORTHOGRAPHIC CAMERA' : 'PERSPECTIVE CAMERA'}
-        </span>
-        <span className="mono text-[10px] font-bold tracking-[0.14em] text-muted bg-[#0A1E2C]/75 backdrop-blur rounded-md px-2.5 py-1">
-          PERSPECTIVE OVERVIEW
         </span>
       </div>
 
