@@ -189,6 +189,8 @@ export default function ThreeCameras({ background = false }: { background?: bool
     <div className={`relative w-full select-none ${background ? 'h-full' : 'h-[360px] sm:h-[420px] lg:h-[500px]'}`}>
       <div ref={hostRef} className={`absolute inset-0 ${background ? '' : 'camera-fade'}`} aria-hidden="true" />
 
+      {background && <div className="pointer-events-none absolute inset-0 bg-[#04131D]/30" aria-hidden="true" />}
+
       {!background && (
         <div className="pointer-events-none absolute top-4 left-4 right-4">
           <span className="mono text-[10px] font-bold tracking-[0.14em] text-ink/85 bg-[#04131D]/75 backdrop-blur rounded-md px-2.5 py-1">
@@ -197,7 +199,7 @@ export default function ThreeCameras({ background = false }: { background?: bool
         </div>
       )}
 
-      <div className={`absolute ${background ? 'bottom-6 right-6' : 'bottom-4 left-1/2 -translate-x-1/2'} flex items-center gap-1 rounded-full bg-[#04131D]/80 backdrop-blur p-1`}>
+      <div className={`absolute z-10 ${background ? 'bottom-6 right-6' : 'bottom-4 left-1/2 -translate-x-1/2'} flex items-center gap-1 rounded-full bg-[#04131D]/80 backdrop-blur p-1`}>
         <button
           type="button"
           onClick={() => choose('ortho')}

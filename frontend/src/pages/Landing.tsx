@@ -30,7 +30,14 @@ const features = [
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen bg-page relative">
+      {/* Fixed full-screen 3D scene working as the page background */}
+      <div className="fixed inset-0 z-0">
+        <Suspense fallback={null}>
+          <ThreeCameras background />
+        </Suspense>
+      </div>
+
       <header className="h-[68px] flex items-center px-6 md:px-12 sticky top-0 bg-surface/95 z-30 backdrop-blur">
         <Logo />
         <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2 text-[13px] font-medium text-muted">
@@ -45,15 +52,9 @@ export default function Landing() {
         </div>
       </header>
 
-      <section id="cameras" className="relative overflow-hidden min-h-[calc(100vh-68px)] flex items-center bg-gradient-to-b from-[#0F2739] to-[#04131D] px-6 md:px-12 py-16">
-        {/* Full-screen 3D scene as the hero background */}
-        <div className="absolute inset-0 z-0">
-          <Suspense fallback={null}>
-            <ThreeCameras background />
-          </Suspense>
-        </div>
+      <section id="cameras" className="relative z-10 overflow-hidden min-h-[calc(100vh-68px)] flex items-center px-6 md:px-12 py-16">
         {/* Soft scrim keeps the headline readable while the scene stays visible on the right */}
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(4,19,29,0.92)_0%,rgba(4,19,29,0.86)_58%,rgba(4,19,29,0.40)_100%)] lg:bg-[linear-gradient(90deg,rgba(4,19,29,0.94)_0%,rgba(4,19,29,0.86)_26%,rgba(4,19,29,0.34)_46%,rgba(4,19,29,0)_62%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,19,29,0.86)_0%,rgba(4,19,29,0.78)_58%,rgba(4,19,29,0.15)_100%)] lg:bg-[linear-gradient(90deg,rgba(4,19,29,0.92)_0%,rgba(4,19,29,0.80)_26%,rgba(4,19,29,0.20)_46%,rgba(4,19,29,0)_62%)]" />
 
         <div className="relative z-10 w-full max-w-[1240px] mx-auto grid lg:grid-cols-2 gap-12 items-center pointer-events-none">
           <div className="pointer-events-auto">
@@ -79,7 +80,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="px-6 md:px-12 py-6">
+      <section className="relative z-10 px-6 md:px-12 py-6">
         <div className="max-w-[1240px] mx-auto grid md:grid-cols-3 gap-8 text-sm font-semibold">
           <div className="flex items-center gap-3"><ShieldCheck size={19} className="text-primary" /> Understand every verdict</div>
           <div className="flex items-center gap-3"><LockKeyhole size={19} className="text-primary" /> Check without clicking</div>
@@ -87,7 +88,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="features" className="px-6 md:px-12 py-14 max-w-[1300px] mx-auto">
+      <section id="features" className="relative z-10 px-6 md:px-12 py-14 max-w-[1300px] mx-auto">
         <div className="flex items-end justify-between mb-8">
           <div>
             <div className="text-[11px] font-bold tracking-[0.14em] text-primary mb-2">01 / THE PLATFORM</div>
@@ -105,7 +106,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="learn" className="bg-[#0F2739] px-6 md:px-12 py-8">
+      <section id="learn" className="relative z-10 bg-[#0F2739]/85 px-6 md:px-12 py-8">
         <div className="max-w-[1240px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 className="text-lg font-bold">Not sure whether a link or message is safe?</h3>
@@ -114,7 +115,7 @@ export default function Landing() {
           <Link to="/register" className="btn-primary !h-11 !px-5">Open CyberShield AI <ArrowRight size={16} /></Link>
         </div>
       </section>
-      <footer className="px-6 md:px-12 py-7 flex flex-wrap items-center gap-6 text-[13px] text-muted">
+      <footer className="relative z-10 px-6 md:px-12 py-7 flex flex-wrap items-center gap-6 text-[13px] text-muted">
         <Logo />
         <div className="ml-auto flex gap-6"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a><span>© 2026 CyberShield AI</span></div>
       </footer>
