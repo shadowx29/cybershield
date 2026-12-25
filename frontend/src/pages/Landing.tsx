@@ -61,7 +61,7 @@ export default function Landing() {
             <div className="text-[11px] font-bold tracking-[0.14em] text-primary flex items-center gap-2 mb-5">
               <span className="w-2 h-2 bg-primary rotate-45" /> THE PERSONAL CYBER DEFENSE PLATFORM
             </div>
-            <h1 className="text-[46px] md:text-[56px] leading-[1.06] font-extrabold tracking-tight text-ink">
+            <h1 className="text-[52px] sm:text-[68px] lg:text-[80px] xl:text-[88px] leading-[1.0] font-extrabold tracking-[-0.03em] text-ink">
               AI-powered cyber threat protection
             </h1>
             <p className="text-[16px] leading-relaxed text-muted mt-6 max-w-[520px]">
