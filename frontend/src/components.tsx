@@ -31,7 +31,7 @@ export function Toaster() {
   return (
     <div className="fixed top-20 right-6 z-[100] space-y-2 w-[340px]">
       {items.map(i => (
-        <div key={i.id} className={`slide-in card p-4 flex items-start gap-3 border-l-4 ${i.kind === 'error' ? 'border-l-risk-high' : i.kind === 'success' ? 'border-l-risk-low' : 'border-l-primary'}`}>
+        <div key={i.id} className={`slide-in card p-4 flex items-start gap-3 ${i.kind === 'error' ? 'bg-risk-highbg' : i.kind === 'success' ? 'bg-risk-lowbg' : 'bg-primary-tint'}`}>
           <ShieldCheck size={18} className={i.kind === 'error' ? 'text-risk-high' : 'text-primary'} />
           <div className="flex-1 text-sm font-medium">{i.message}</div>
           <button onClick={() => setItems(v => v.filter(x => x.id !== i.id))} className="text-gray-400 hover:text-ink"><X size={15} /></button>
@@ -61,8 +61,8 @@ export function PageHeader({ icon, title, subtitle, right, crumbs }: {
   return (
     <div>
       {crumbs && <Breadcrumb items={crumbs} />}
-      <div className="bg-gradient-to-r from-[#0F2739] to-[#0A1E2C] border border-line rounded-xl px-6 py-5 flex items-center gap-5 mb-6">
-        <div className="w-12 h-12 rounded-xl bg-surface border border-line shadow-card flex items-center justify-center text-primary shrink-0">{icon}</div>
+      <div className="bg-gradient-to-r from-[#0F2739] to-[#0A1E2C] rounded-xl px-6 py-5 flex items-center gap-5 mb-6">
+        <div className="w-12 h-12 rounded-xl bg-surface shadow-card flex items-center justify-center text-primary shrink-0">{icon}</div>
         <div className="flex-1 min-w-0">
           <h1 className="text-[26px] font-bold tracking-tight text-ink leading-tight">{title}</h1>
           <p className="text-sm text-muted mt-1">{subtitle}</p>
@@ -162,10 +162,10 @@ export function Dropzone({ onFile, accept, hint = 'Drop a file or click to brows
       onDragOver={e => { e.preventDefault(); setDrag(true); }}
       onDragLeave={() => setDrag(false)}
       onDrop={e => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) onFile(f); }}
-      className={`flex items-center gap-4 border-2 border-dashed rounded-xl px-5 py-6 cursor-pointer transition-colors ${drag ? 'border-primary bg-primary-tint' : 'border-primary bg-surface hover:bg-gray-50'}`}
+      className={`flex items-center gap-4 rounded-xl px-5 py-6 cursor-pointer transition-colors ${drag ? 'bg-primary-tint' : 'bg-gray-100 hover:bg-gray-200'}`}
     >
       <input type="file" className="hidden" accept={accept} onChange={e => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
-      <div className="w-10 h-10 rounded-lg bg-surface border border-line flex items-center justify-center text-primary shrink-0">
+      <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-primary shrink-0">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 16V4m0 0L7 9m5-5l5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
       </div>
       <div className="flex-1">
@@ -207,10 +207,10 @@ export function EmptyState({ title, text }: { title: string; text?: string }) {
 }
 
 export function AlertBanner({ kind = 'error', title, children }: { kind?: 'error' | 'success' | 'info'; title: string; children?: React.ReactNode }) {
-  const cls = kind === 'error' ? 'bg-risk-highbg border-risk-high/40' : kind === 'success' ? 'bg-risk-lowbg border-risk-low/40' : 'bg-primary-tint border-primary/50';
+  const cls = kind === 'error' ? 'bg-risk-highbg' : kind === 'success' ? 'bg-risk-lowbg' : 'bg-primary-tint';
   const ic = kind === 'error' ? 'text-risk-high' : kind === 'success' ? 'text-risk-low' : 'text-primary';
   return (
-    <div className={`rounded-xl border px-5 py-4 flex items-start gap-3 ${cls}`}>
+    <div className={`rounded-xl px-5 py-4 flex items-start gap-3 ${cls}`}>
       <ShieldCheck size={18} className={`${ic} mt-0.5 shrink-0`} />
       <div>
         <div className={`font-semibold text-sm ${ic}`}>{title}</div>
@@ -222,7 +222,7 @@ export function AlertBanner({ kind = 'error', title, children }: { kind?: 'error
 
 export function ExplanationRow({ icon, title, text, points }: { icon: React.ReactNode; title: string; text: string; points?: number }) {
   return (
-    <div className="flex items-start gap-3 py-4 border-b border-line last:border-0">
+    <div className="flex items-start gap-3 py-4">
       <span className={`mt-0.5 ${points && points > 20 ? 'text-risk-high' : 'text-risk-med'}`}>{icon}</span>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-semibold">{title}</div>

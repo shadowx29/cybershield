@@ -107,7 +107,7 @@ export function UrlScanner() {
             <span className={`badge ${riskBadge(r.risk_score ?? 0)}`}>{r.risk_score} / 100 · {r.risk_level}</span>
           </div>
           {checks.map(([name, status, detail]) => (
-            <div key={name} className="flex items-start gap-3 py-3.5 border-t border-line">
+            <div key={name} className="flex items-start gap-3 py-3.5">
               <span className={status === 'Clear' ? 'text-risk-low' : status === 'Flagged' ? 'text-risk-high' : 'text-risk-med'}>
                 {status === 'Clear' ? <Check size={18} /> : <AlertTriangle size={18} />}
               </span>
@@ -121,7 +121,7 @@ export function UrlScanner() {
           <Card>
             <CardTitle title="Scan history" subtitle="Most recent web address checks." />
             {history.length ? history.slice(0, 6).map((h: any, i: number) => (
-              <div key={i} className="flex items-center justify-between py-3 border-t border-line first:border-0">
+              <div key={i} className="flex items-center justify-between py-3">
                 <div><div className="font-mono text-[13px] truncate max-w-[180px]">{h.url || h.detail}</div><div className="text-xs text-muted mt-0.5">{h.created_at ? new Date(h.created_at).toLocaleString() : 'Recent'}</div></div>
                 <span className={`badge ${riskBadge(h.risk_score ?? 0)} mono`}>{h.risk_score}</span>
               </div>
@@ -165,7 +165,7 @@ export function ApkScanner() {
         <div className="flex items-center justify-between mb-4"><h2 className="text-base font-semibold">Analysis results</h2><span className={`badge ${riskBadge(r.risk_score ?? 0)}`}>{r.risk_score} / 100</span></div>
         {Array.isArray(findings) && findings.length ? findings.map((f: any, i: number) => {
           const obj = typeof f === 'string' ? { title: f, text: '' } : f;
-          return <div key={i} className="flex items-start gap-3 py-3 border-t border-line"><AlertTriangle size={17} className="text-risk-med mt-0.5" /><div><div className="text-sm font-semibold">{obj.title || obj.name || obj.type}</div><div className="text-sm text-muted">{obj.text || obj.description || obj.message}</div></div></div>;
+          return <div key={i} className="flex items-start gap-3 py-3"><AlertTriangle size={17} className="text-risk-med mt-0.5" /><div><div className="text-sm font-semibold">{obj.title || obj.name || obj.type}</div><div className="text-sm text-muted">{obj.text || obj.description || obj.message}</div></div></div>;
         }) : <pre className="bg-gray-50 rounded-lg p-4 text-xs mono overflow-auto max-h-72">{JSON.stringify(r, null, 2)}</pre>}
       </Card>}
     </div>
@@ -203,7 +203,7 @@ export function QrScanner() {
           {busy ? <Spinner /> : r ? <>
             <div className="bg-gray-50 rounded-lg p-4 mono text-sm break-all">{r.content || r.decoded || content}</div>
             <div className="flex items-center justify-between mt-5"><span className="text-sm text-muted">Risk score</span><span className={`badge ${riskBadge(r.risk_score ?? 0)} mono`}>{r.risk_score} / 100</span></div>
-            {(r.explanation || r.indicators || []).map((x: any, i: number) => <div key={i} className="text-sm py-2 border-t border-line mt-2 flex gap-2"><AlertTriangle size={15} className="text-risk-med" />{typeof x === 'string' ? x : x.message}</div>)}
+            {(r.explanation || r.indicators || []).map((x: any, i: number) => <div key={i} className="text-sm py-2 mt-2 flex gap-2"><AlertTriangle size={15} className="text-risk-med" />{typeof x === 'string' ? x : x.message}</div>)}
             {r.recommendation && <AlertBanner kind={(r.risk_score ?? 0) >= 40 ? 'error' : 'success'} title="Recommendation">{r.recommendation}</AlertBanner>}
           </> : <EmptyState title="Nothing scanned yet" text="Upload an image or paste content to begin." />}
         </Card>
@@ -268,15 +268,15 @@ export function DigitalArrest() {
             </AlertBanner>
             <h3 className="font-semibold mt-5 mb-2">Indicators</h3>
             {(r.indicators || r.explanation || []).map((x: any, i: number) => (
-              <div key={i} className="flex items-start gap-3 py-3 border-t border-line"><AlertTriangle size={17} className="text-risk-high mt-0.5" /><div className="flex-1 text-sm">{typeof x === 'string' ? x : x.message || x.title}</div><span className="badge-high">High</span></div>
+              <div key={i} className="flex items-start gap-3 py-3"><AlertTriangle size={17} className="text-risk-high mt-0.5" /><div className="flex-1 text-sm">{typeof x === 'string' ? x : x.message || x.title}</div><span className="badge-high">High</span></div>
             ))}
           </Card>}
         </div>
         <div className="space-y-5">
-          <Card className="border-risk-high/30 bg-risk-highbg">
+          <Card className="bg-risk-highbg">
             <div className="flex items-center gap-3 text-risk-high"><Phone size={20} /><div><div className="font-bold tracking-wide">EMERGENCY</div><div className="text-xs font-semibold">INDIA / OFFICIAL HELP</div></div></div>
             <p className="text-sm mt-4">If you paid or shared bank details, contact your bank and report the incident immediately.</p>
-            <div className="border-t border-[#5C2A32] mt-4 pt-3 space-y-3 text-sm">
+            <div className="mt-4 pt-3 space-y-3 text-sm">
               <div className="flex justify-between"><span className="flex items-center gap-2"><Phone size={14} /> Cyber Fraud Helpline</span><b className="mono">1930</b></div>
               <div className="flex justify-between"><span className="flex items-center gap-2"><Phone size={14} /> Emergency</span><b className="mono">112</b></div>
               <div className="flex justify-between"><span className="flex items-center gap-2"><ExternalLink size={14} /> National Cyber Crime Portal</span><span className="text-xs mono">cybercrime.gov.in</span></div>
@@ -284,7 +284,7 @@ export function DigitalArrest() {
           </Card>
           <Card><h3 className="font-semibold mb-3">What to do now</h3>
             {['End the call or chat.', 'Do not transfer money or share codes.', 'Save messages and payment receipts.'].map((s, i) => (
-              <div key={i} className="flex gap-3 py-2.5 border-t border-line first:border-0"><span className="badge-info mono">0{i + 1}</span><span className="text-sm">{s}</span></div>
+              <div key={i} className="flex gap-3 py-2.5"><span className="badge-info mono">0{i + 1}</span><span className="text-sm">{s}</span></div>
             ))}
           </Card>
         </div>
@@ -329,7 +329,7 @@ export function AiAnalysis() {
           {r ? <>
             <Card><div className="flex items-start justify-between"><div><h2 className="text-base font-semibold">Verdict</h2><p className="text-sm text-muted mt-1">{r.recommendation || 'Analysis complete.'}</p></div><span className={`badge ${riskBadge(r.risk_score ?? 0)}`}>{r.risk_score} / 100</span></div>
               <div className="mt-4"><div className="text-xs font-semibold text-muted mb-2 uppercase tracking-wider">Key signs</div>
-                {(r.indicators || r.explanation || []).map((x: any, i: number) => <div key={i} className="flex gap-2 text-sm py-2 border-t border-line"><AlertTriangle size={15} className="text-risk-high" />{typeof x === 'string' ? x : x.message}</div>)}
+                {(r.indicators || r.explanation || []).map((x: any, i: number) => <div key={i} className="flex gap-2 text-sm py-2"><AlertTriangle size={15} className="text-risk-high" />{typeof x === 'string' ? x : x.message}</div>)}
               </div>
             </Card>
             <Card><div className="flex items-center justify-between mb-3"><h2 className="text-base font-semibold">Extracted text</h2><span className="badge-info">{tab === 'screenshot' ? 'OCR COMPLETE' : 'TRANSCRIPT'}</span></div>

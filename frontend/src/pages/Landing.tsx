@@ -28,7 +28,7 @@ const features = [
 export default function Landing() {
   return (
     <div className="min-h-screen bg-page">
-      <header className="h-[68px] border-b border-line flex items-center px-6 md:px-12 sticky top-0 bg-surface/95 z-30 backdrop-blur">
+      <header className="h-[68px] flex items-center px-6 md:px-12 sticky top-0 bg-surface/95 z-30 backdrop-blur">
         <Logo />
         <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2 text-[13px] font-medium text-muted">
           <a href="#platform" className="hover:text-ink">Platform</a>
@@ -63,12 +63,12 @@ export default function Landing() {
             </div>
           </div>
           <div className="card !p-0 overflow-hidden shadow-lg">
-            <div className="px-5 py-4 flex items-center justify-between border-b border-line">
+            <div className="px-5 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck size={18} className="text-primary" /> Live protection preview</div>
               <span className="badge-low">● Example scan</span>
             </div>
             <div className="p-5 space-y-4">
-              <div className="flex items-center gap-3 bg-gray-50 border border-line rounded-lg px-4 py-3">
+              <div className="flex items-center gap-3 bg-gray-50 rounded-lg px-4 py-3">
                 <Globe2 size={18} className="text-primary" />
                 <span className="mono text-sm flex-1">secure-refund.example</span>
                 <span className="badge-info">URL</span>
@@ -92,7 +92,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="border-y border-line px-6 md:px-12 py-6">
+      <section className="px-6 md:px-12 py-6">
         <div className="max-w-[1240px] mx-auto grid md:grid-cols-3 gap-8 text-sm font-semibold">
           <div className="flex items-center gap-3"><ShieldCheck size={19} className="text-primary" /> Understand every verdict</div>
           <div className="flex items-center gap-3"><LockKeyhole size={19} className="text-primary" /> Check without clicking</div>
@@ -110,7 +110,7 @@ export default function Landing() {
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {features.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card !p-5 flex gap-4 hover:border-primary transition-colors">
+            <div key={title} className="card !p-5 flex gap-4 transition-colors">
               <div className="w-9 h-9 rounded-lg bg-primary-tint text-primary flex items-center justify-center shrink-0"><Icon size={18} /></div>
               <div><div className="font-semibold text-sm">{title}</div><p className="text-[13px] text-muted mt-1 leading-snug">{text}</p></div>
             </div>
@@ -127,7 +127,7 @@ export default function Landing() {
           <Link to="/register" className="btn-primary !h-11 !px-5">Open CyberShield AI <ArrowRight size={16} /></Link>
         </div>
       </section>
-      <footer className="px-6 md:px-12 py-7 flex flex-wrap items-center gap-6 border-t border-line text-[13px] text-muted">
+      <footer className="px-6 md:px-12 py-7 flex flex-wrap items-center gap-6 text-[13px] text-muted">
         <Logo />
         <div className="ml-auto flex gap-6"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a><span>© 2026 CyberShield AI</span></div>
       </footer>

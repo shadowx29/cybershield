@@ -46,8 +46,8 @@ export function Learning() {
       <PageHeader icon={<BookOpen size={22} />} title="Learning centre" subtitle="Build practical skills for spotting and responding to everyday threats."
         crumbs={['LEARNING', 'OVERVIEW']} right={<button className="btn-outline !h-9" onClick={() => setCert({ issued: true, recipient: 'You', certificate_id: 'CS-COURSE-1' })}>→ My certificates</button>} />
 
-      <div className="bg-gradient-to-r from-[#0F2739] to-[#0A1E2C] border border-line rounded-xl px-6 py-5 mb-6 flex items-center gap-5">
-        <div className="w-12 h-12 rounded-xl bg-surface border border-line flex items-center justify-center text-primary"><ShieldCheck size={24} /></div>
+      <div className="bg-gradient-to-r from-[#0F2739] to-[#0A1E2C] rounded-xl px-6 py-5 mb-6 flex items-center gap-5">
+        <div className="w-12 h-12 rounded-xl bg-surface flex items-center justify-center text-primary"><ShieldCheck size={24} /></div>
         <div className="flex-1"><div className="text-[10px] font-bold tracking-[0.14em] text-primary">CURRENT LEARNING PATH</div><h2 className="text-xl font-bold mt-1">Spotting phishing attempts</h2><p className="text-sm text-muted mt-0.5">Pick up where you left off and learn to verify links before you click.</p></div>
         <button className="btn-primary" onClick={() => courses[1] && setOpen(courses[1])}>→ Resume course</button>
       </div>
@@ -58,10 +58,10 @@ export function Learning() {
           <h2 className="text-lg font-semibold">{quiz.course_title} — Quiz</h2>
           {!result ? <>
             {quiz.quiz.map((q: any, i: number) => (
-              <div key={i} className="py-5 border-b border-line">
+              <div key={i} className="py-5">
                 <div className="font-semibold text-sm mb-3">{i + 1}. {q.question}</div>
                 <div className="grid sm:grid-cols-2 gap-2">{q.options.map((o: string, k: number) => (
-                  <button key={k} onClick={() => setAnswers(a => ({ ...a, [i]: String(k) }))} className={`text-left border rounded-lg px-4 py-3 text-sm ${answers[i] === String(k) ? 'border-primary bg-primary-tint font-semibold' : 'border-line hover:bg-gray-50'}`}>{o}</button>
+                  <button key={k} onClick={() => setAnswers(a => ({ ...a, [i]: String(k) }))} className={`text-left rounded-lg px-4 py-3 text-sm ${answers[i] === String(k) ? 'bg-primary-tint font-semibold' : 'hover:bg-gray-100'}`}>{o}</button>
                 ))}</div>
               </div>
             ))}
@@ -77,7 +77,7 @@ export function Learning() {
           <button className="text-sm text-primary flex items-center gap-1 mb-4" onClick={() => setCtf(false)}><ArrowLeft size={14} /> Back to courses</button>
           <CardTitle title="Capture the flag" subtitle="Practice safe decision-making in training scenarios." />
           {[['ctf-1', 'Spot the lookalike', 'Which domain is fake?'], ['ctf-2', 'The urgent message', 'Find the pressure tactic.']].map(([id, t, d]) => (
-            <div key={id} className="flex flex-wrap items-center gap-4 py-4 border-t border-line">
+            <div key={id} className="flex flex-wrap items-center gap-4 py-4">
               <Flag size={18} className="text-primary" /><div className="flex-1"><div className="font-semibold text-sm">{t}</div><div className="text-xs text-muted">{d} · 50 points</div></div>
               <input className="input !w-56 !h-9 mono" placeholder="SHIELD{...}" value={flag} onChange={e => setFlag(e.target.value)} />
               <button className="btn-primary !h-9" onClick={() => solve(id)}>Submit flag</button>
@@ -89,7 +89,7 @@ export function Learning() {
           <button className="text-sm text-primary flex items-center gap-1 mb-4" onClick={() => setOpen(null)}><ArrowLeft size={14} /> Back to courses</button>
           <h2 className="text-xl font-bold">{open.title}</h2><p className="text-sm text-muted mt-1">{open.description}</p>
           <h3 className="font-semibold mt-6 mb-3">Lessons</h3>
-          {(open.modules || []).map((m: string, i: number) => <div key={i} className="flex items-center gap-3 py-3 border-t border-line text-sm"><span className={`w-6 h-6 rounded-full flex items-center justify-center ${i === 0 ? 'bg-primary text-white' : 'bg-gray-100 text-muted'}`}>{i + 1}</span>{m}{i === 0 && <span className="badge-info ml-auto">Continue</span>}</div>)}
+          {(open.modules || []).map((m: string, i: number) => <div key={i} className="flex items-center gap-3 py-3 text-sm"><span className={`w-6 h-6 rounded-full flex items-center justify-center ${i === 0 ? 'bg-primary text-white' : 'bg-gray-100 text-muted'}`}>{i + 1}</span>{m}{i === 0 && <span className="badge-info ml-auto">Continue</span>}</div>)}
           <div className="flex gap-3 mt-6"><button className="btn-outline" onClick={async () => { await api('/api/v1/learning/enroll', { method: 'POST', body: { course_id: open.id } }); toast('Enrolled', 'success'); }}>Enroll</button><button className="btn-primary" onClick={() => startQuiz(open.id)}><Play size={15} /> Take quiz</button></div>
         </Card>
       ) : (
@@ -109,7 +109,7 @@ export function Learning() {
             </div>
           )}
           <Card className="mt-6 flex flex-wrap items-center gap-4"><Flag size={18} className="text-primary" /><div className="flex-1"><div className="font-semibold text-sm">Put your skills into practice</div><div className="text-xs text-muted mt-0.5">Try a capture-the-flag scenario about real-world safety habits.</div></div><button className="btn-outline" onClick={() => setCtf(true)}>Browse challenges</button></Card>
-          {cert && <Card className="mt-6 border-primary/30"><div className="flex items-center gap-4"><Award size={28} className="text-primary" /><div><div className="font-semibold">Certificate of completion</div><div className="text-sm text-muted">Issued to {cert.recipient} · {cert.certificate_id}</div></div><Check size={20} className="text-risk-low ml-auto" /></div></Card>}
+          {cert && <Card className="mt-6"><div className="flex items-center gap-4"><Award size={28} className="text-primary" /><div><div className="font-semibold">Certificate of completion</div><div className="text-sm text-muted">Issued to {cert.recipient} · {cert.certificate_id}</div></div><Check size={20} className="text-risk-low ml-auto" /></div></Card>}
         </>
       )}
     </div>

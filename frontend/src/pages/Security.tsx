@@ -44,7 +44,7 @@ export function ThreatIntel() {
         <Card>
           <CardTitle title="Signal context" subtitle="Indicator record and observation window." />
           <div className="flex items-center gap-2 text-sm"><Globe2 size={16} className="text-primary" /> {r.location ? `${r.location.city || ''}, ${r.location.country || ''} · ${r.location.org || ''}` : 'Geolocation unavailable'}</div>
-          <div className="grid grid-cols-2 gap-4 mt-6 border-t border-line pt-4">
+          <div className="grid grid-cols-2 gap-4 mt-6 pt-4">
             <div><div className="text-[10px] font-bold tracking-wider text-muted">FIRST SEEN</div><div className="text-sm mt-1">{r.first_seen || '—'}</div></div>
             <div><div className="text-[10px] font-bold tracking-wider text-muted">LAST SEEN</div><div className="text-sm mt-1">{r.last_seen || new Date().toLocaleString()}</div></div>
           </div>
@@ -57,7 +57,7 @@ export function ThreatIntel() {
           <span>Indicator</span><span>Type</span><span>Category</span><span>Severity</span><span>Observed</span><span>Source</span>
         </div>
         {feed.length ? feed.slice(0, 8).map((f: any, i: number) => (
-          <div key={i} className="grid grid-cols-[1.4fr_1fr_1fr_.7fr_1fr_1fr] gap-3 px-4 py-3.5 border-b border-line last:border-0 text-sm">
+          <div key={i} className="grid grid-cols-[1.4fr_1fr_1fr_.7fr_1fr_1fr] gap-3 px-4 py-3.5 text-sm">
             <span className="mono text-[13px] truncate">{f.indicator || f.value}</span><span>{f.type || 'IP address'}</span><span>{f.category}</span>
             <span><span className={`badge ${riskBadge(f.risk_score ?? (f.severity === 'High' ? 80 : 20))}`}>{f.severity || (f.risk_score >= 70 ? 'High' : 'Low')}</span></span>
             <span className="text-muted text-xs">{f.created_at ? new Date(f.created_at).toLocaleTimeString() : '14:41 UTC'}</span><span className="text-muted text-xs">{f.source || 'Partner feed'}</span>
@@ -101,12 +101,12 @@ export function NetworkMonitor() {
         <Card>
           <CardTitle title="Recent connections" subtitle="Connections across monitored devices." right={<button className="btn-outline !h-8 !px-3 !text-xs">View all</button>} />
           <div className="grid grid-cols-[1.4fr_.8fr_1fr_.8fr] gap-3 px-4 py-3 text-xs font-semibold text-muted bg-gray-50 rounded-lg"><span>Destination</span><span>Protocol</span><span>Device</span><span className="text-right">Last seen</span></div>
-          {connections.map((c, i) => <div key={i} className="grid grid-cols-[1.4fr_.8fr_1fr_.8fr] gap-3 px-4 py-3.5 border-b border-line last:border-0 text-sm"><span className="mono text-[13px]">{c[0]}</span><span><span className="badge-info">{c[1]}</span></span><span>{c[2]}</span><span className="text-right text-muted text-xs mono">{c[3]}</span></div>)}
+          {connections.map((c, i) => <div key={i} className="grid grid-cols-[1.4fr_.8fr_1fr_.8fr] gap-3 px-4 py-3.5 text-sm"><span className="mono text-[13px]">{c[0]}</span><span><span className="badge-info">{c[1]}</span></span><span>{c[2]}</span><span className="text-right text-muted text-xs mono">{c[3]}</span></div>)}
         </Card>
         <Card>
           <CardTitle title="Alert feed" subtitle="Latest monitoring events." />
           {loading ? <Spinner /> : alerts.length ? alerts.slice(0, 5).map((a: any, i: number) => (
-            <div key={i} className="flex items-start gap-3 py-3.5 border-t border-line first:border-0"><AlertDot score={a.risk_score ?? 70} /><div className="flex-1"><div className="text-sm font-semibold">{a.title || a.message || a.event}</div><div className="text-xs text-muted mt-0.5">{a.device || 'Monitored device'} · {a.severity || 'Medium'} severity</div></div><span className="text-[11px] text-muted">{a.created_at ? new Date(a.created_at).toLocaleTimeString() : '2 min'}</span></div>
+            <div key={i} className="flex items-start gap-3 py-3.5"><AlertDot score={a.risk_score ?? 70} /><div className="flex-1"><div className="text-sm font-semibold">{a.title || a.message || a.event}</div><div className="text-xs text-muted mt-0.5">{a.device || 'Monitored device'} · {a.severity || 'Medium'} severity</div></div><span className="text-[11px] text-muted">{a.created_at ? new Date(a.created_at).toLocaleTimeString() : '2 min'}</span></div>
           )) : <EmptyState title="No active alerts" text="Your network looks calm right now." />}
         </Card>
       </div>
@@ -117,7 +117,7 @@ export function NetworkMonitor() {
           ['203.0.113.46', 'Repeated connection attempts', 82, '14:41 UTC', 'Under review'],
           ['resolver.example', 'Unusual DNS volume', 55, '14:35 UTC', 'New'],
           ...suspicious.slice(0, 3).map((s: any) => [s.ip || s.destination, s.finding || s.description, s.risk_score ?? 50, 'Recent', 'New']),
-        ].map((row: any, i) => <div key={i} className="grid grid-cols-[1.2fr_1.5fr_.7fr_.8fr_.8fr] gap-3 px-4 py-3.5 border-b border-line last:border-0 text-sm items-center"><span className="mono text-[13px]">{row[0]}</span><span>{row[1]}</span><span><span className={`badge ${riskBadge(row[2])}`}>{row[2] >= 70 ? 'High' : 'Medium'}</span></span><span className="text-muted text-xs">{row[3]}</span><span className="badge-gray w-fit">{row[4]}</span></div>)}
+        ].map((row: any, i) => <div key={i} className="grid grid-cols-[1.2fr_1.5fr_.7fr_.8fr_.8fr] gap-3 px-4 py-3.5 text-sm items-center"><span className="mono text-[13px]">{row[0]}</span><span>{row[1]}</span><span><span className={`badge ${riskBadge(row[2])}`}>{row[2] >= 70 ? 'High' : 'Medium'}</span></span><span className="text-muted text-xs">{row[3]}</span><span className="badge-gray w-fit">{row[4]}</span></div>)}
       </Card>
       <div className="grid sm:grid-cols-3 gap-4">
         {[['Office gateway', 'Main office · 6 active connections'], ['Finance laptop', 'Managed · 2 active connections'], ['Design laptop', 'Managed · 1 active connection']].map(([n, s]) => (
@@ -155,7 +155,7 @@ export function Forensics() {
         <Card className="mb-5">
           <div className="flex items-start justify-between"><div><h2 className="text-base font-semibold">{sel.filename}</h2><p className="text-sm text-muted mt-0.5">Evidence · Uploaded by you</p></div><span className="badge-low">Analysis complete</span></div>
           <div className="bg-gray-50 rounded-lg px-4 py-3 mt-4 flex items-center gap-3"><code className="mono text-xs flex-1 break-all">{sel.hash}</code><CopyButton value={sel.hash} /></div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5 border-t border-line pt-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5 pt-4">
             <Meta label="FILE TYPE" value={sel.type} /><Meta label="FILE SIZE" value={`${Math.max(1, Math.round(sel.size / 1024))} KB`} />
             <Meta label="UPLOADED" value={new Date(sel.uploaded).toLocaleString()} /><Meta label="SOURCE" value="User submission" />
           </div>
@@ -163,7 +163,7 @@ export function Forensics() {
         <div className="grid lg:grid-cols-2 gap-5">
           <Card><CardTitle title="Timeline" subtitle={`Recorded activity for ${sel.filename}.`} />
             {[['Uploaded', 'Original file added to the evidence record.'], ['Hashed', 'SHA-256 fingerprint recorded.'], ['Metadata read', 'Document type and size recorded.'], ['Reviewed', 'Evidence record complete.']].map(([t, d], i) => (
-              <div key={i} className="relative pl-6 pb-5 border-l border-line last:border-0 ml-1.5">
+              <div key={i} className="relative pl-6 pb-5 ml-1.5">
                 <span className={`absolute -left-[5px] top-1 w-2.5 h-2.5 rounded-full ${i === 3 ? 'bg-risk-low' : 'bg-primary'}`} />
                 <div className="text-xs mono text-muted">14:12:0{i} UTC</div>
                 <div className="badge-info mt-1.5">{t}</div><div className="text-sm text-muted mt-1.5">{d}</div>
@@ -171,7 +171,7 @@ export function Forensics() {
             ))}
           </Card>
           <Card><CardTitle title="Evidence list" subtitle="Files attached to this case." />
-            {files.map((f, i) => <div key={i} className="flex items-center gap-3 py-3.5 border-t border-line first:border-0 cursor-pointer hover:bg-gray-50" onClick={() => setSel(f)}>
+            {files.map((f, i) => <div key={i} className="flex items-center gap-3 py-3.5 cursor-pointer hover:bg-gray-50" onClick={() => setSel(f)}>
               <FileSearch size={18} className="text-primary" /><div className="flex-1 min-w-0"><div className="text-sm font-semibold truncate">{f.filename}</div><div className="text-xs text-muted">{Math.max(1, Math.round(f.size / 1024))} KB · SHA-256</div></div><span className="text-xs text-muted mono">{(f.type || 'FILE').split('/').pop()?.toUpperCase()}</span>
             </div>)}
           </Card>

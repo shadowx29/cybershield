@@ -40,7 +40,7 @@ export default function Dashboard() {
         right={<span className="btn-outline !h-9 text-xs flex items-center gap-2"><Calendar size={14} /> {dateRange}</span>}
       />
 
-      <div className="bg-gradient-to-r from-[#0F2739] to-[#0A1E2C] border border-line rounded-xl px-6 py-5 mb-6 flex items-start justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#0F2739] to-[#0A1E2C] rounded-xl px-6 py-5 mb-6 flex items-start justify-between gap-4">
         <div>
           <span className="badge-low"><span className="w-1.5 h-1.5 rounded-full bg-risk-low inline-block mr-1.5" /> PROTECTION ACTIVE</span>
           <h2 className="text-[22px] font-bold mt-3">Your workspace is protected.</h2>
@@ -67,7 +67,7 @@ export default function Dashboard() {
             <ScoreBar score={Math.round(med / (low + med + high) * 100)} label={`Medium  ·  ${med}`} />
             <ScoreBar score={Math.round(high / (low + med + high) * 100)} label={`High risk  ·  ${high}`} />
           </div>
-          <div className="flex gap-6 mt-8 text-xs text-muted border-t border-line pt-4">
+          <div className="flex gap-6 mt-8 text-xs text-muted pt-4">
             <span><i className="inline-block w-2 h-2 rounded-full bg-risk-low mr-1.5" />Low &lt;40</span>
             <span><i className="inline-block w-2 h-2 rounded-full bg-risk-med mr-1.5" />Medium 40–69</span>
             <span><i className="inline-block w-2 h-2 rounded-full bg-risk-high mr-1.5" />High ≥70</span>
@@ -93,7 +93,7 @@ export default function Dashboard() {
         {err && <div className="px-5 py-6 text-sm text-risk-high">{err}</div>}
         {d && activity.length === 0 && <EmptyState title="No scans yet" text="Run your first scan to see it here." />}
         {activity.map((a, i) => (
-          <div key={i} className="grid grid-cols-[1fr_110px_90px_110px] items-center px-5 py-3.5 border-t border-line text-sm hover:bg-gray-50/60">
+          <div key={i} className="grid grid-cols-[1fr_110px_90px_110px] items-center px-5 py-3.5 text-sm hover:bg-gray-50/60">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className={`w-2 h-2 rounded-full shrink-0 ${a.risk_score >= 70 ? 'bg-risk-high' : a.risk_score >= 40 ? 'bg-risk-med' : 'bg-risk-low'}`} />
               <span className="font-mono text-[13px] truncate">{a.detail}</span>

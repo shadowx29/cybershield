@@ -8,7 +8,7 @@ import { Logo } from '../components';
 function PublicFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-page flex flex-col">
-      <header className="h-[68px] bg-surface border-b border-line flex items-center px-6 md:px-12 sticky top-0">
+      <header className="h-[68px] bg-surface flex items-center px-6 md:px-12 sticky top-0">
         <Logo />
         <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2 text-[13px] font-medium text-muted">
           <Link to="/" className="hover:text-ink">Platform</Link><Link to="/#features" className="hover:text-ink">Features</Link><Link to="/" className="hover:text-ink">Learn</Link>
@@ -19,7 +19,7 @@ function PublicFrame({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="flex-1 flex items-start justify-center px-4 py-14">{children}</div>
-      <footer className="bg-surface border-t border-line px-6 md:px-12 py-6 flex flex-wrap gap-6 text-[13px] text-muted">
+      <footer className="bg-surface px-6 md:px-12 py-6 flex flex-wrap gap-6 text-[13px] text-muted">
         <span>© 2026 CyberShield AI</span>
         <div className="ml-auto flex gap-6"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Get help</a></div>
       </footer>
@@ -111,7 +111,7 @@ export function Login() {
             </div>
             {err && <div className="text-sm text-risk-high bg-risk-highbg px-3 py-2 rounded-lg">{err}</div>}
             <button className="btn-primary w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-            <div className="border-t border-line pt-5 text-center text-sm">
+            <div className="pt-5 text-center text-sm">
               New here? <Link to="/register" className="font-semibold text-primary">Create an account</Link>
             </div>
           </form>
@@ -151,7 +151,7 @@ export function Register() {
           <div><label className="label">Password</label><input className="input" type="password" placeholder="At least 8 characters" value={pass} onChange={e => setPass(e.target.value)} minLength={8} required /></div>
           {err && <div className="text-sm text-risk-high bg-risk-highbg px-3 py-2 rounded-lg">{err}</div>}
           <button className="btn-primary w-full" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button>
-          <div className="border-t border-line pt-5 text-center text-sm">Already have an account? <Link to="/login" className="font-semibold text-primary">Sign in</Link></div>
+          <div className="pt-5 text-center text-sm">Already have an account? <Link to="/login" className="font-semibold text-primary">Sign in</Link></div>
         </form>
       </div>
     </PublicFrame>
@@ -189,9 +189,9 @@ export function TwoFactorSetup() {
           <p className="text-sm text-muted mt-2">Scan the QR code with your authenticator app, then enter the six-digit code it generates.</p>
         </div>
         <div className="mt-6 flex flex-col items-center">
-          {data?.otpauth_url ? <div className="p-3 border border-line rounded-xl bg-white"><QRCodeSVG value={data.otpauth_url} size={160} level="M" /></div> : <div className="w-[184px] h-[184px] rounded-xl bg-gray-100 animate-pulse" />}
+          {data?.otpauth_url ? <div className="p-3 rounded-xl bg-white"><QRCodeSVG value={data.otpauth_url} size={160} level="M" /></div> : <div className="w-[184px] h-[184px] rounded-xl bg-gray-100 animate-pulse" />}
           <p className="text-xs text-muted mt-4">Can't scan it? Enter this setup key.</p>
-          <div className="w-full mt-2 flex items-center gap-2 bg-gray-50 border border-line rounded-lg px-3 py-2.5">
+          <div className="w-full mt-2 flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2.5">
             <code className="mono text-sm flex-1 text-ink tracking-wider">{data?.secret || '•••• •••• •••• ••••'}</code>
             <button onClick={() => { navigator.clipboard?.writeText(data?.secret || ''); setCopied(true); }} className="text-primary">{copied ? <Check size={16} /> : <Copy size={16} />}</button>
           </div>

@@ -92,14 +92,14 @@ export function Admin() {
         <div className="grid lg:grid-cols-[1fr_400px] gap-5 mb-5">
           <Card><CardTitle title="User access" subtitle="Manage roles and account access." right={<button className="btn-outline !h-8 !px-3 !text-xs">Invite user</button>} />
             <div className="grid grid-cols-[1.4fr_1.4fr_.7fr_.8fr] gap-3 px-4 py-3 text-xs font-semibold text-muted bg-gray-50 rounded-lg"><span>User</span><span>Email</span><span>Role</span><span>Enabled</span></div>
-            {(d.users || []).map((u: any, i: number) => <div key={i} className="grid grid-cols-[1.4fr_1.4fr_.7fr_.8fr] gap-3 items-center px-4 py-3.5 border-b border-line last:border-0 text-sm">
+            {(d.users || []).map((u: any, i: number) => <div key={i} className="grid grid-cols-[1.4fr_1.4fr_.7fr_.8fr] gap-3 items-center px-4 py-3.5 text-sm">
               <span className="font-semibold">{u.username || u.name}</span><span className="text-muted text-xs truncate">{u.email}</span>
               <span className={`badge ${u.role === 'Admin' || u.role === 'admin' ? 'badge-info' : 'badge-gray'}`}>{u.role}</span>
               <button onClick={() => toggle(u)} className={`w-10 h-5 rounded-full relative transition-colors ${u.enabled !== false ? 'bg-primary' : 'bg-gray-300'}`}><span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full ${u.enabled !== false ? 'left-5' : 'left-0.5'}`} /></button>
             </div>)}
           </Card>
           <Card><CardTitle title="Audit log" subtitle="Changes recorded in UTC." />
-            {(d.logs || []).map((l: any, i: number) => <div key={i} className="flex items-start gap-3 py-3.5 border-t border-line first:border-0"><span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${l.event_type?.toLowerCase().includes('sign') ? 'bg-risk-lowbg text-risk-low' : 'bg-primary-tint text-primary'}`}>{l.event_type?.toLowerCase().includes('sign') ? <CheckCircle2 size={15} /> : <Activity size={15} />}</span><div className="flex-1"><div className="text-sm font-semibold">{l.event_type}</div><div className="text-xs text-muted mt-0.5">{l.detail}</div></div><span className="mono text-[11px] text-muted">{String(l.created_at).slice(11, 19) || '—'}</span></div>)}
+            {(d.logs || []).map((l: any, i: number) => <div key={i} className="flex items-start gap-3 py-3.5"><span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${l.event_type?.toLowerCase().includes('sign') ? 'bg-risk-lowbg text-risk-low' : 'bg-primary-tint text-primary'}`}>{l.event_type?.toLowerCase().includes('sign') ? <CheckCircle2 size={15} /> : <Activity size={15} />}</span><div className="flex-1"><div className="text-sm font-semibold">{l.event_type}</div><div className="text-xs text-muted mt-0.5">{l.detail}</div></div><span className="mono text-[11px] text-muted">{String(l.created_at).slice(11, 19) || '—'}</span></div>)}
           </Card>
         </div>
         <Card className="flex flex-wrap items-center gap-6 text-sm"><span className="font-semibold text-risk-low flex items-center gap-2"><CheckCircle2 size={16} /> All systems operational</span><span className="text-muted">Authentication healthy</span><span className="text-muted">Scan queue 4</span><span className="text-muted ml-auto">Last sync {new Date().toLocaleTimeString()} UTC</span></Card>
