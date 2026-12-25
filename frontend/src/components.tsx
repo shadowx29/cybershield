@@ -8,8 +8,8 @@ export function Logo({ dark = false, compact = false }: { dark?: boolean; compac
   return (
     <Link to="/" className="flex items-center gap-2.5 shrink-0">
       <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden>
-        <path d="M14 2L26 14L14 26L2 14L14 2Z" stroke="#2563EB" strokeWidth="2" />
-        <path d="M14 7L21 14L14 21L7 14L14 7Z" fill="#2563EB" />
+        <path d="M14 2L26 14L14 26L2 14L14 2Z" stroke="#8FA6BD" strokeWidth="2" />
+        <path d="M14 7L21 14L14 21L7 14L14 7Z" fill="#8FA6BD" />
       </svg>
       {!compact && <span className={`text-[15px] font-extrabold tracking-tight ${dark ? 'text-white' : 'text-ink'}`}>CYBERSHIELD AI</span>}
     </Link>
@@ -61,8 +61,8 @@ export function PageHeader({ icon, title, subtitle, right, crumbs }: {
   return (
     <div>
       {crumbs && <Breadcrumb items={crumbs} />}
-      <div className="bg-gradient-to-r from-[#EEF4FF] to-[#F5F9FF] border border-[#DCE8FF] rounded-xl px-6 py-5 flex items-center gap-5 mb-6">
-        <div className="w-12 h-12 rounded-xl bg-white border border-line shadow-card flex items-center justify-center text-primary shrink-0">{icon}</div>
+      <div className="bg-gradient-to-r from-[#0F2739] to-[#0A1E2C] border border-line rounded-xl px-6 py-5 flex items-center gap-5 mb-6">
+        <div className="w-12 h-12 rounded-xl bg-surface border border-line shadow-card flex items-center justify-center text-primary shrink-0">{icon}</div>
         <div className="flex-1 min-w-0">
           <h1 className="text-[26px] font-bold tracking-tight text-ink leading-tight">{title}</h1>
           <p className="text-sm text-muted mt-1">{subtitle}</p>
@@ -118,18 +118,18 @@ export function RiskGauge({ score, size = 200, label = 'RISK SCORE' }: { score: 
     return <path key={key} d={`M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`} stroke={color} strokeWidth="11" strokeLinecap="round" fill="none" />;
   };
   const segments = [
-    arc(0, 0.4, '#16A34A', 'g'), arc(0.41, 0.7, '#D97706', 'm'), arc(0.71, 1, '#DC2626', 'r'),
+    arc(0, 0.4, '#34D399', 'g'), arc(0.41, 0.7, '#FBBF24', 'm'), arc(0.71, 1, '#F87171', 'r'),
   ];
   const a = Math.PI * (1 - pct);
   const dotX = cx + r * Math.cos(a), dotY = cy - r * Math.sin(a);
   return (
     <div className="flex flex-col items-center" style={{ width: size }}>
       <svg viewBox="0 0 200 120" style={{ width: size }}>
-        <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} stroke="#E5E7EB" strokeWidth="11" strokeLinecap="round" fill="none" />
+        <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} stroke="#1D3A50" strokeWidth="11" strokeLinecap="round" fill="none" />
         {segments}
-        <circle cx={dotX} cy={dotY} r="7" fill="white" stroke={scoreColor(score)} strokeWidth="4" />
-        <text x="100" y="87" textAnchor="middle" fontSize="34" fontWeight="700" fill="#111827">{score}</text>
-        <text x="100" y="105" textAnchor="middle" fontSize="10" fill="#6B7280">{label === 'RISK SCORE' ? 'OUT OF 100' : label}</text>
+        <circle cx={dotX} cy={dotY} r="7" fill="#0A1E2C" stroke={scoreColor(score)} strokeWidth="4" />
+        <text x="100" y="87" textAnchor="middle" fontSize="34" fontWeight="700" fill="#E6EEF5">{score}</text>
+        <text x="100" y="105" textAnchor="middle" fontSize="10" fill="#8A9CB0">{label === 'RISK SCORE' ? 'OUT OF 100' : label}</text>
       </svg>
       <div className={`badge mt-1 ${riskBadge(score)}`}>{scoreLabel(score)}</div>
     </div>
@@ -162,10 +162,10 @@ export function Dropzone({ onFile, accept, hint = 'Drop a file or click to brows
       onDragOver={e => { e.preventDefault(); setDrag(true); }}
       onDragLeave={() => setDrag(false)}
       onDrop={e => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) onFile(f); }}
-      className={`flex items-center gap-4 border-2 border-dashed rounded-xl px-5 py-6 cursor-pointer transition-colors ${drag ? 'border-primary bg-primary-tint' : 'border-[#C7D7FA] bg-[#F8FAFF] hover:bg-[#F1F6FF]'}`}
+      className={`flex items-center gap-4 border-2 border-dashed rounded-xl px-5 py-6 cursor-pointer transition-colors ${drag ? 'border-primary bg-primary-tint' : 'border-primary bg-surface hover:bg-gray-50'}`}
     >
       <input type="file" className="hidden" accept={accept} onChange={e => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
-      <div className="w-10 h-10 rounded-lg bg-white border border-line flex items-center justify-center text-primary shrink-0">
+      <div className="w-10 h-10 rounded-lg bg-surface border border-line flex items-center justify-center text-primary shrink-0">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 16V4m0 0L7 9m5-5l5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
       </div>
       <div className="flex-1">
@@ -207,7 +207,7 @@ export function EmptyState({ title, text }: { title: string; text?: string }) {
 }
 
 export function AlertBanner({ kind = 'error', title, children }: { kind?: 'error' | 'success' | 'info'; title: string; children?: React.ReactNode }) {
-  const cls = kind === 'error' ? 'bg-risk-highbg border-[#FECACA]' : kind === 'success' ? 'bg-risk-lowbg border-[#BBF7D0]' : 'bg-primary-tint border-[#BFDBFE]';
+  const cls = kind === 'error' ? 'bg-risk-highbg border-risk-high/40' : kind === 'success' ? 'bg-risk-lowbg border-risk-low/40' : 'bg-primary-tint border-primary/50';
   const ic = kind === 'error' ? 'text-risk-high' : kind === 'success' ? 'text-risk-low' : 'text-primary';
   return (
     <div className={`rounded-xl border px-5 py-4 flex items-start gap-3 ${cls}`}>

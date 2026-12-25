@@ -46,8 +46,8 @@ export function Learning() {
       <PageHeader icon={<BookOpen size={22} />} title="Learning centre" subtitle="Build practical skills for spotting and responding to everyday threats."
         crumbs={['LEARNING', 'OVERVIEW']} right={<button className="btn-outline !h-9" onClick={() => setCert({ issued: true, recipient: 'You', certificate_id: 'CS-COURSE-1' })}>→ My certificates</button>} />
 
-      <div className="bg-gradient-to-r from-[#EFF6FF] to-[#F6FAFF] border border-[#DBEAFE] rounded-xl px-6 py-5 mb-6 flex items-center gap-5">
-        <div className="w-12 h-12 rounded-xl bg-white border border-line flex items-center justify-center text-primary"><ShieldCheck size={24} /></div>
+      <div className="bg-gradient-to-r from-[#0F2739] to-[#0A1E2C] border border-line rounded-xl px-6 py-5 mb-6 flex items-center gap-5">
+        <div className="w-12 h-12 rounded-xl bg-surface border border-line flex items-center justify-center text-primary"><ShieldCheck size={24} /></div>
         <div className="flex-1"><div className="text-[10px] font-bold tracking-[0.14em] text-primary">CURRENT LEARNING PATH</div><h2 className="text-xl font-bold mt-1">Spotting phishing attempts</h2><p className="text-sm text-muted mt-0.5">Pick up where you left off and learn to verify links before you click.</p></div>
         <button className="btn-primary" onClick={() => courses[1] && setOpen(courses[1])}>→ Resume course</button>
       </div>

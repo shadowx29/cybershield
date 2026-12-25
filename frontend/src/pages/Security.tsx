@@ -128,7 +128,7 @@ export function NetworkMonitor() {
   );
 }
 function ShieldSmall() { return <ShieldIcon />; }
-function ShieldIcon() { return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>; }
+function ShieldIcon() { return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8FA6BD" strokeWidth="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>; }
 function AlertDot({ score }: { score: number }) { return <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${score >= 70 ? 'bg-risk-high' : 'bg-risk-med'}`} />; }
 
 /* ============ FORENSICS ============ */

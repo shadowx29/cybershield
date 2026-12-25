@@ -276,7 +276,7 @@ export function DigitalArrest() {
           <Card className="border-risk-high/30 bg-risk-highbg">
             <div className="flex items-center gap-3 text-risk-high"><Phone size={20} /><div><div className="font-bold tracking-wide">EMERGENCY</div><div className="text-xs font-semibold">INDIA / OFFICIAL HELP</div></div></div>
             <p className="text-sm mt-4">If you paid or shared bank details, contact your bank and report the incident immediately.</p>
-            <div className="border-t border-[#FECACA] mt-4 pt-3 space-y-3 text-sm">
+            <div className="border-t border-[#5C2A32] mt-4 pt-3 space-y-3 text-sm">
               <div className="flex justify-between"><span className="flex items-center gap-2"><Phone size={14} /> Cyber Fraud Helpline</span><b className="mono">1930</b></div>
               <div className="flex justify-between"><span className="flex items-center gap-2"><Phone size={14} /> Emergency</span><b className="mono">112</b></div>
               <div className="flex justify-between"><span className="flex items-center gap-2"><ExternalLink size={14} /> National Cyber Crime Portal</span><span className="text-xs mono">cybercrime.gov.in</span></div>

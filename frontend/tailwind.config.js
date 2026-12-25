@@ -4,22 +4,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        page: '#F7F8FA',
-        ink: '#111827',
-        muted: '#6B7280',
-        line: '#E5E7EB',
-        primary: { DEFAULT: '#2563EB', hover: '#1D4ED8', tint: '#EFF6FF' },
+        // CyberShield dark theme — built on #04131D (deep) and #536477 (slate)
+        page: '#04131D',
+        surface: '#0A1E2C',
+        ink: '#E6EEF5',
+        muted: '#8A9CB0',
+        line: '#1D3A50',
+        primary: { DEFAULT: '#536477', hover: '#6A7E93', tint: '#12293B' },
         risk: {
-          high: '#DC2626', highbg: '#FEF2F2',
-          med: '#D97706', medbg: '#FFFBEB',
-          low: '#16A34A', lowbg: '#F0FDF4',
+          high: '#F87171', highbg: '#3A1A22',
+          med: '#FBBF24', medbg: '#3A2C12',
+          low: '#34D399', lowbg: '#0E3227',
+        },
+        gray: {
+          50: '#0A1E2C', 100: '#102838', 200: '#16344A', 300: '#24455E',
+          400: '#536477', 500: '#7D90A4', 600: '#9DB0C2', 700: '#C2D0DD',
+          800: '#DCE6EF', 900: '#EEF4F9',
         },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
-      boxShadow: { card: '0 1px 3px rgba(0,0,0,0.06)' },
+      boxShadow: { card: '0 1px 3px rgba(0,0,0,0.35)' },
     },
   },
   plugins: [],

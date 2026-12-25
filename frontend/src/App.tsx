@@ -77,7 +77,7 @@ function ProfileMenu({ name }: { name: string }) {
   return (
     <div className="relative" ref={ref}>
       <button className="flex items-center gap-2.5" onClick={() => setOpen(o => !o)} title="Account menu">
-        <span className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xs font-bold">
+        <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#6A7E93] to-[#536477] text-white flex items-center justify-center text-xs font-bold">
           {name.slice(0, 2).toUpperCase()}
         </span>
         <span className="text-[13px] font-semibold hidden sm:block">{name}</span>
@@ -85,7 +85,7 @@ function ProfileMenu({ name }: { name: string }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[calc(100%+10px)] w-60 bg-white border border-line rounded-xl shadow-lg py-2 z-50">
+        <div className="absolute right-0 top-[calc(100%+10px)] w-60 bg-surface border border-line rounded-xl shadow-lg py-2 z-50">
           <div className="px-4 py-2.5 border-b border-line">
             <div className="text-[13px] font-semibold text-ink truncate">{user.username || name}</div>
             <div className="text-[12px] text-muted truncate">{user.email || ''}</div>
@@ -98,7 +98,7 @@ function ProfileMenu({ name }: { name: string }) {
             <ShieldCheck size={15} /> Security &amp; 2FA
           </button>
           <div className="my-1.5 border-t border-line" />
-          <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-risk-high hover:bg-red-50" onClick={signOut}>
+          <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-risk-high hover:bg-risk-highbg" onClick={signOut}>
             <LogOut size={15} /> Sign out
           </button>
         </div>
@@ -106,7 +106,7 @@ function ProfileMenu({ name }: { name: string }) {
 
       {profileOpen && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[60] px-4" onClick={() => setProfileOpen(false)}>
-          <div className="bg-white rounded-xl border border-line shadow-lg w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl border border-line shadow-lg w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-[17px] font-bold">Your profile</h2>
               <button className="text-muted hover:text-ink" onClick={() => setProfileOpen(false)}><X size={18} /></button>
@@ -145,7 +145,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-page">
-      <header className="h-16 bg-white border-b border-line flex items-center px-6 sticky top-0 z-40">
+      <header className="h-16 bg-surface border-b border-line flex items-center px-6 sticky top-0 z-40">
         <button className="mr-3 lg:hidden" onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
         <Logo />
         <nav className="hidden md:flex items-center gap-7 absolute left-1/2 -translate-x-1/2 text-[13px] font-medium">
@@ -162,7 +162,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <aside className={`fixed top-16 bottom-0 left-0 w-[240px] bg-white border-r border-line overflow-y-auto z-30 transition-transform lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed top-16 bottom-0 left-0 w-[240px] bg-surface border-r border-line overflow-y-auto z-30 transition-transform lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="py-5">
           {groups.map(g => (
             <div key={g.label}>

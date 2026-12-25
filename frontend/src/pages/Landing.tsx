@@ -27,8 +27,8 @@ const features = [
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-white">
-      <header className="h-[68px] border-b border-line flex items-center px-6 md:px-12 sticky top-0 bg-white/95 z-30 backdrop-blur">
+    <div className="min-h-screen bg-page">
+      <header className="h-[68px] border-b border-line flex items-center px-6 md:px-12 sticky top-0 bg-surface/95 z-30 backdrop-blur">
         <Logo />
         <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2 text-[13px] font-medium text-muted">
           <a href="#platform" className="hover:text-ink">Platform</a>
@@ -41,13 +41,13 @@ export default function Landing() {
         </div>
       </header>
 
-      <section className="bg-gradient-to-b from-[#EEF4FF] to-[#F5F9FF] px-6 md:px-12 pt-16 pb-14">
+      <section className="bg-gradient-to-b from-[#0F2739] to-[#04131D] px-6 md:px-12 pt-16 pb-14">
         <div className="max-w-[1240px] mx-auto grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <div className="text-[11px] font-bold tracking-[0.14em] text-primary flex items-center gap-2 mb-5">
               <span className="w-2 h-2 bg-primary rotate-45" /> THE PERSONAL CYBER DEFENSE PLATFORM
             </div>
-            <h1 className="text-[46px] md:text-[56px] leading-[1.06] font-extrabold tracking-tight text-[#111c3a]">
+            <h1 className="text-[46px] md:text-[56px] leading-[1.06] font-extrabold tracking-tight text-ink">
               AI-powered cyber threat protection
             </h1>
             <p className="text-[16px] leading-relaxed text-muted mt-6 max-w-[520px]">
@@ -110,7 +110,7 @@ export default function Landing() {
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {features.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card !p-5 flex gap-4 hover:border-[#C7D7FA] transition-colors">
+            <div key={title} className="card !p-5 flex gap-4 hover:border-primary transition-colors">
               <div className="w-9 h-9 rounded-lg bg-primary-tint text-primary flex items-center justify-center shrink-0"><Icon size={18} /></div>
               <div><div className="font-semibold text-sm">{title}</div><p className="text-[13px] text-muted mt-1 leading-snug">{text}</p></div>
             </div>
@@ -118,7 +118,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="learn" className="bg-[#EEF4FF] px-6 md:px-12 py-8">
+      <section id="learn" className="bg-[#0F2739] px-6 md:px-12 py-8">
         <div className="max-w-[1240px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 className="text-lg font-bold">Not sure whether a link or message is safe?</h3>

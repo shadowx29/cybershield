@@ -43,7 +43,7 @@ export function toast(message: string, kind: 'info' | 'success' | 'error' = 'inf
 }
 
 export function scoreColor(score: number): string {
-  return score >= 70 ? '#DC2626' : score >= 40 ? '#D97706' : '#16A34A';
+  return score >= 70 ? '#F87171' : score >= 40 ? '#FBBF24' : '#34D399';
 }
 export function scoreLabel(score: number): string {
   return score >= 70 ? 'High risk' : score >= 40 ? 'Medium risk' : 'Low risk';

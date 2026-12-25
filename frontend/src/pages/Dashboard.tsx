@@ -40,7 +40,7 @@ export default function Dashboard() {
         right={<span className="btn-outline !h-9 text-xs flex items-center gap-2"><Calendar size={14} /> {dateRange}</span>}
       />
 
-      <div className="bg-gradient-to-r from-[#EFF6FF] to-[#F6FAFF] border border-[#DBEAFE] rounded-xl px-6 py-5 mb-6 flex items-start justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#0F2739] to-[#0A1E2C] border border-line rounded-xl px-6 py-5 mb-6 flex items-start justify-between gap-4">
         <div>
           <span className="badge-low"><span className="w-1.5 h-1.5 rounded-full bg-risk-low inline-block mr-1.5" /> PROTECTION ACTIVE</span>
           <h2 className="text-[22px] font-bold mt-3">Your workspace is protected.</h2>
@@ -99,7 +99,7 @@ export default function Dashboard() {
               <span className="font-mono text-[13px] truncate">{a.detail}</span>
             </div>
             <span className="badge-gray w-fit">{typeLabels[a.type] || a.type}</span>
-            <span className="font-mono font-semibold text-[13px]" style={{ color: a.risk_score >= 70 ? '#DC2626' : a.risk_score >= 40 ? '#D97706' : '#16A34A' }}>{a.risk_score}</span>
+            <span className="font-mono font-semibold text-[13px]" style={{ color: a.risk_score >= 70 ? '#F87171' : a.risk_score >= 40 ? '#FBBF24' : '#34D399' }}>{a.risk_score}</span>
             <span className="text-right text-xs text-muted">{timeAgo(a.created_at)}</span>
           </div>
         ))}

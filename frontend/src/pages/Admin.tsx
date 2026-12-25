@@ -23,21 +23,21 @@ function LineChart({ data }: { data: number[] }) {
   const pts = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - (v / max) * h}`).join(' ');
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-44">
-      {[0.25, 0.5, 0.75, 1].map(p => <line key={p} x1="0" y1={h - p * h} x2={w} y2={h - p * h} stroke="#E5E7EB" strokeWidth="1" />)}
-      <polygon points={`0,${h} ${pts} ${w},${h}`} fill="#EFF6FF" />
-      <polyline points={pts} fill="none" stroke="#2563EB" strokeWidth="2.5" />
-      {data.map((v, i) => <circle key={i} cx={(i / (data.length - 1)) * w} cy={h - (v / max) * h} r="4" fill="#2563EB" />)}
+      {[0.25, 0.5, 0.75, 1].map(p => <line key={p} x1="0" y1={h - p * h} x2={w} y2={h - p * h} stroke="#1D3A50" strokeWidth="1" />)}
+      <polygon points={`0,${h} ${pts} ${w},${h}`} fill="#12293B" />
+      <polyline points={pts} fill="none" stroke="#8FA6BD" strokeWidth="2.5" />
+      {data.map((v, i) => <circle key={i} cx={(i / (data.length - 1)) * w} cy={h - (v / max) * h} r="4" fill="#8FA6BD" />)}
     </svg>
   );
 }
 function Donut() {
-  const segs = [['Phishing', 44, '#2563EB'], ['Fraud', 28, '#DC2626'], ['Malware', 16, '#D97706'], ['Other', 12, '#9CA3AF']] as const;
+  const segs = [['Phishing', 44, '#8FA6BD'], ['Fraud', 28, '#F87171'], ['Malware', 16, '#FBBF24'], ['Other', 12, '#536477']] as const;
   let acc = 0; const total = 100, r = 54, c = 2 * Math.PI * r;
   return (
     <div className="flex items-center gap-8">
       <div className="relative w-[140px] h-[140px] shrink-0">
         <svg viewBox="0 0 140 140" className="-rotate-90 w-full h-full">
-          <circle cx="70" cy="70" r={r} fill="none" stroke="#F3F4F6" strokeWidth="18" />
+          <circle cx="70" cy="70" r={r} fill="none" stroke="#1D3A50" strokeWidth="18" />
           {segs.map(([name, pct, color]) => { const off = acc; acc += pct; return <circle key={name} cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="18" strokeDasharray={`${(pct / total) * c} ${c}`} strokeDashoffset={-(off / total) * c} />; })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center"><b className="text-xl">312</b><span className="text-[11px] text-muted">findings</span></div>

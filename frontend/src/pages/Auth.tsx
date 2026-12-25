@@ -8,7 +8,7 @@ import { Logo } from '../components';
 function PublicFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-page flex flex-col">
-      <header className="h-[68px] bg-white border-b border-line flex items-center px-6 md:px-12 sticky top-0">
+      <header className="h-[68px] bg-surface border-b border-line flex items-center px-6 md:px-12 sticky top-0">
         <Logo />
         <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2 text-[13px] font-medium text-muted">
           <Link to="/" className="hover:text-ink">Platform</Link><Link to="/#features" className="hover:text-ink">Features</Link><Link to="/" className="hover:text-ink">Learn</Link>
@@ -19,7 +19,7 @@ function PublicFrame({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="flex-1 flex items-start justify-center px-4 py-14">{children}</div>
-      <footer className="bg-white border-t border-line px-6 md:px-12 py-6 flex flex-wrap gap-6 text-[13px] text-muted">
+      <footer className="bg-surface border-t border-line px-6 md:px-12 py-6 flex flex-wrap gap-6 text-[13px] text-muted">
         <span>© 2026 CyberShield AI</span>
         <div className="ml-auto flex gap-6"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Get help</a></div>
       </footer>
