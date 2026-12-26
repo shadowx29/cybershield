@@ -36,7 +36,15 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8089,http://127.0.0.1:8089,http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Licence key — issued by the copyright owner (scripts/license-issue.sh). Never commit it.
+      LICENSE_KEY: ${LICENSE_KEY:-}
+      LICENSE_INSTANCE: ${LICENSE_INSTANCE:-}
+      # First-run admin password on a fresh database (no default is built in)
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       PORT: "8080"
+    volumes:
+      # Lets the licence key be bound to this physical/virtual machine
+      - /etc/machine-id:/etc/machine-id:ro
     ports:
       - "8082:8080"
     depends_on:

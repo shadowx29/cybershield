@@ -9,6 +9,11 @@ java/target/
 *.env
 !.env.example
 
+# Licence material — never commit keys
+*.pem
+license.key
+secrets/
+
 # Logs
 *.log
 

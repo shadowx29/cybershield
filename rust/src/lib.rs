@@ -3,6 +3,7 @@ pub mod models;
 pub mod services;
 pub mod middleware;
 pub mod utils;
+pub mod license;
 
 use axum::{
     routing::{get, post, put, delete},
@@ -102,6 +103,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         // Health check
         .route("/health", get(routes::health::health_check))
         .route("/", get(routes::health::index))
+        .route("/api/license", get(routes::health::license_status))
 
         // ===== 14. Advanced User Dashboard (Auth) =====
         .route("/api/auth/register", post(routes::auth::register))
@@ -244,6 +246,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/v1/ws/alerts", get(routes::ws::ws_handler))
 
         .layer(axum::middleware::from_fn(rate_limit_middleware))
+        .layer(axum::middleware::from_fn(crate::license::license_middleware))
         .layer(cors)
         .layer(TraceLayer::new_for_http())
         .layer(CompressionLayer::new())

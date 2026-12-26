@@ -25,3 +25,12 @@ app:
   cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
   # Set true only when serving over HTTPS
   cookie-secure: ${COOKIE_SECURE:false}
+  # Offline licence check. Without a valid signed key every API request is refused (403).
+  license:
+    key: ${LICENSE_KEY:}
+    file: ${LICENSE_KEY_FILE:}
+    instance: ${LICENSE_INSTANCE:}
+    machine-id-file: ${LICENSE_MACHINE_ID_FILE:/etc/machine-id}
+  admin:
+    # First-run admin password for a fresh database; no default is built in.
+    password: ${ADMIN_PASSWORD:}

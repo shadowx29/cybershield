@@ -32,8 +32,14 @@ services:
       DATABASE_URL: postgres://cybershield:cybershield@postgres:5432/cybershield
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      # Same licence key as the Java stack; without a valid key every request is refused (403)
+      LICENSE_KEY: ${LICENSE_KEY:-}
+      LICENSE_INSTANCE: ${LICENSE_INSTANCE:-}
       PORT: "8081"
       RUST_LOG: info
+    volumes:
+      # Lets the licence key be bound to this physical/virtual machine
+      - /etc/machine-id:/etc/machine-id:ro
     ports:
       - "8081:8081"
     depends_on:

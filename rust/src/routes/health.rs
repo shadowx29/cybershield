@@ -6,7 +6,21 @@ pub async fn health_check() -> Json<Value> {
         "status": "healthy",
         "service": "CyberShield AI",
         "version": "0.1.0",
+        "licensed": crate::license::status().valid,
         "timestamp": chrono::Utc::now().to_rfc3339()
+    }))
+}
+
+/// Public, read-only licence status (allowed even when the licence check fails).
+pub async fn license_status() -> Json<Value> {
+    let s = crate::license::status();
+    Json(json!({
+        "valid": s.valid,
+        "product": "cybershield-ai",
+        "licensee": s.licensee,
+        "expires_at": s.expires_at,
+        "machine_bound": s.machine_bound,
+        "reason": s.reason
     }))
 }
 

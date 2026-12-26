@@ -68,6 +68,9 @@ regex = "1.10"
 # Base64 encoding
 base64 = "0.21"
 
+# Ed25519 licence-key verification (already in Cargo.lock via jsonwebtoken/rustls)
+ring = "0.17"
+
 # WebSocket support
 futures-util = "0.3"
 

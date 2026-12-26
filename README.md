@@ -2,6 +2,22 @@
 
 Full-stack cyber threat detection & fraud protection platform.
 
+> **Proprietary software.** Copyright © 2026 shadowx29 — all rights reserved. See [`LICENSE`](LICENSE). Unauthorised copies are locked and cannot run.
+
+## Licence & anti-copy protection
+
+- **Signed offline licence key — enforced by both backends.** The Java API and the Rust API require the same `LICENSE_KEY` (`CS1.<payload>.<signature>`, Ed25519). Only the public key is in this repo — the private key never is. Without a valid key every request other than `/health` and `/api/license` returns `403 UNLICENSED_COPY` (the Rust API also leaves its root `/` info page open), no admin account is seeded, and the frontend shows an **Unlicensed copy** lock screen.
+- **Bound to the owner's machine and instance.** Keys can carry a `machine` claim (fingerprint of `/etc/machine-id`, mounted read-only into `java-app`) and an `instance` claim checked against `LICENSE_INSTANCE`, so even a leaked key does not work on another machine.
+- **No built-in admin password.** On a fresh database the admin account is only seeded when `ADMIN_PASSWORD` is set in `.env`.
+- **Issuing or renewing a key (owner only):**
+  ```bash
+  scripts/license-issue.sh --write-env .env    # binds to this machine, valid until 2100
+  docker compose -f docker-compose.java.yml up -d java-app
+  ```
+  Options: `--licensee NAME`, `--days N`, `--expires EPOCH`, `--no-machine`, `--instance NAME`, `--key FILE`. The private key lives at `~/.config/cybershield/license-private.pem` (mode 600) — keep it safe, back it up, never commit or share it.
+- **Keep the GitHub repository private.** A licence gate stops casual copies from running; it cannot stop someone who already has the full source from editing out the check. Repo visibility is the first line of defence: GitHub → **Settings → General → Danger Zone → Change visibility → Private** (or use a token with *Administration: Read and write*). The token stored on this machine does not have that permission.
+- Self-check: `curl -s http://localhost:8089/api/license` → `{"valid":true,"licensee":"shadowx29",...}`, and `curl -s http://localhost:8089/health` → `"licensed":true`. (Rust API, when running: `curl -s http://localhost:8081/api/license`.)
+
 ## Stacks
 
 | Stack | Ports | Start |
@@ -20,6 +36,14 @@ openssl rand -hex 32
 ```
 
 Both backends **refuse to start without `JWT_SECRET`** — there is no default secret.
+
+Then issue and save a licence key (owner only — signs with `~/.config/cybershield/license-private.pem`; see [Licence & anti-copy protection](#licence--anti-copy-protection)):
+
+```bash
+scripts/license-issue.sh --write-env .env
+```
+
+Without it the app starts in a locked state and refuses every API request. On a fresh database also set `ADMIN_PASSWORD` in `.env` (no default admin password exists).
 
 ## Cloudflare Tunnel (expose the web app publicly)
 

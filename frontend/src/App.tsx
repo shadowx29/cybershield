@@ -6,8 +6,9 @@ import {
   Bell, ChevronDown, Menu, X, User, ShieldCheck, LogOut,
 } from 'lucide-react';
 import { Logo, Toaster } from './components';
-import { api, apiAuth, logout, toast } from './api';
+import { api, apiAuth, API_BASE, logout, toast } from './api';
 import Landing from './pages/Landing';
+import Unlicensed from './pages/Unlicensed';
 import { Login, Register, TwoFactorSetup } from './pages/Auth';
 import Dashboard from './pages/Dashboard';
 import { FraudAnalyzer, UrlScanner, ApkScanner, QrScanner, PaymentScanner, DigitalArrest, AiAnalysis } from './pages/Scanners';
@@ -187,12 +188,34 @@ function Shell({ children }: { children: React.ReactNode }) {
 const wrap = (el: React.ReactNode) => <Shell>{el}</Shell>;
 
 export default function App() {
+  const [license, setLicense] = useState<{ valid: boolean; reason?: string; licensee?: string | null } | null>(null);
+
+  // Licence gate: the backend refuses all API calls without a valid signed key; this check
+  // replaces the whole UI with a locked screen so an unlicensed copy is plainly unusable.
   useEffect(() => {
+    let alive = true;
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 6000);
+    fetch(`${API_BASE}/api/license`, { signal: ctrl.signal })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (alive) setLicense(d && typeof d.valid === 'boolean' ? d : { valid: true }); })
+      .catch(() => { if (alive) setLicense({ valid: true }); })
+      .finally(() => window.clearTimeout(timer));
+    return () => { alive = false; window.clearTimeout(timer); ctrl.abort(); };
+  }, []);
+
+  const licensed = license !== null && license.valid !== false;
+
+  useEffect(() => {
+    if (!licensed) return;
     const base = (import.meta.env.VITE_API_URL as string) ?? '';
     const ws = new WebSocket(`${base ? new URL(base).origin.replace('http', 'ws') : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`}/api/v1/ws/alerts`);
     ws.onmessage = e => { try { const d = JSON.parse(e.data); import('./api').then(m => m.toast(`Live alert: ${d.message || d.title || 'New security event'}`, 'info')); } catch {} };
     return () => ws.close();
-  }, []);
+  }, [licensed]);
+
+  if (license === null) return <div className="min-h-screen bg-page" />;
+  if (!licensed) return <><Toaster /><Unlicensed reason={license.reason} /></>;
   return (
     <>
       <Toaster />
