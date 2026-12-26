@@ -145,7 +145,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-page">
-      <header className="h-16 bg-surface flex items-center px-6 sticky top-0 z-40">
+      <header className="glass-nav h-16 flex items-center px-6 sticky top-0 z-40">
         <button className="mr-3 lg:hidden" onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
         <Logo />
         <nav className="hidden md:flex items-center gap-7 absolute left-1/2 -translate-x-1/2 text-[13px] font-medium">

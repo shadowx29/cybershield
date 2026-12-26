@@ -38,7 +38,7 @@ export default function Landing() {
         </Suspense>
       </div>
 
-      <header className="h-[68px] flex items-center px-6 md:px-12 sticky top-0 bg-surface/95 z-30 backdrop-blur">
+      <header className="glass-nav h-[68px] flex items-center px-6 md:px-12 sticky top-0 z-30">
         <Logo />
         <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2 text-[13px] font-medium text-muted">
           <a href="#platform" className="hover:text-ink">Platform</a>
