@@ -58,7 +58,7 @@ export default function Landing() {
 
         <div className="relative z-10 w-full max-w-[1240px] mx-auto grid lg:grid-cols-2 gap-12 items-center pointer-events-none">
           <div className="pointer-events-auto">
-            <div className="text-[11px] font-bold tracking-[0.14em] text-primary flex items-center gap-2 mb-5">
+            <div className="mono text-[11px] font-bold tracking-[0.14em] text-primary flex items-center gap-2 mb-5">
               <span className="w-2 h-2 bg-primary rotate-45" /> THE PERSONAL CYBER DEFENSE PLATFORM
             </div>
             <h1 className="text-[52px] sm:text-[68px] lg:text-[80px] xl:text-[88px] leading-[1.0] font-extrabold tracking-[-0.03em] text-ink">
@@ -72,7 +72,7 @@ export default function Landing() {
               <Link to="/register" className="btn-primary !h-11 !px-5">Start scanning <ArrowRight size={16} /></Link>
               <a href="#features" className="btn-outline !h-11 !px-5">Explore features</a>
             </div>
-            <div className="text-[10px] font-bold tracking-[0.14em] text-muted mt-8 flex gap-3">
+            <div className="mono text-[10px] font-bold tracking-[0.14em] text-muted mt-8 flex gap-3">
               <span>PRIVATE BY DESIGN</span><span className="text-gray-300">/</span><span>BUILT FOR EVERYDAY SAFETY</span>
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function Landing() {
       <section id="features" className="relative z-10 px-6 md:px-12 py-14 max-w-[1300px] mx-auto">
         <div className="flex items-end justify-between mb-8">
           <div>
-            <div className="text-[11px] font-bold tracking-[0.14em] text-primary mb-2">01 / THE PLATFORM</div>
+            <div className="mono text-[11px] font-bold tracking-[0.14em] text-primary mb-2">01 / THE PLATFORM</div>
             <h2 className="text-[30px] font-bold tracking-tight">Tools for spotting and responding to online threats</h2>
           </div>
           <p className="text-sm text-muted max-w-[280px] hidden lg:block">One workspace to scan, investigate, report, and learn.</p>
