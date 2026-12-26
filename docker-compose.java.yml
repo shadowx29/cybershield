@@ -5,6 +5,7 @@
 
 services:
   mysql-java:
+    restart: unless-stopped
     image: mysql:8.0
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
@@ -24,6 +25,7 @@ services:
       - shield-java-network
 
   java-app:
+    restart: unless-stopped
     build:
       context: ./java
       dockerfile: Dockerfile
@@ -45,6 +47,7 @@ services:
 
   # Frontend joined to the Java backend through nginx (/api -> java-app:8080)
   frontend:
+    restart: unless-stopped
     build:
       context: ./frontend
       dockerfile: Dockerfile
