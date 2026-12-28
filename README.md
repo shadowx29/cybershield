@@ -15,7 +15,13 @@ Full-stack cyber threat detection & fraud protection platform.
   docker compose -f docker-compose.java.yml up -d java-app
   ```
   Options: `--licensee NAME`, `--days N`, `--expires EPOCH`, `--no-machine`, `--instance NAME`, `--key FILE`. The private key lives at `~/.config/cybershield/license-private.pem` (mode 600) — keep it safe, back it up, never commit or share it.
-- **Keep the GitHub repository private.** A licence gate stops casual copies from running; it cannot stop someone who already has the full source from editing out the check. Repo visibility is the first line of defence: GitHub → **Settings → General → Danger Zone → Change visibility → Private** (or use a token with *Administration: Read and write*). The token stored on this machine does not have that permission.
+- **Letting other people self-host.** Issue a portable key that is not tied to your machine and share it with the person, together with the project:
+  ```bash
+  scripts/license-issue.sh --licensee "their-name" --no-machine --instance ""
+  ```
+  On their machine they run `scripts/selfhost-setup.sh --license-key 'CS1....'` (creates `.env` with fresh JWT/admin secrets plus the key), then `docker compose -f docker-compose.java.yml up -d --build` and open `http://localhost:8089`. They can create their own accounts on the Register page.
+- **Letting other people use your running instance.** Registration is open, so anyone you share the link with can create an account at `/register`. Use a Cloudflare Tunnel (see below) to make your instance reachable from anywhere — a quick tunnel gives a temporary `*.trycloudflare.com` link, while a named tunnel token gives a stable URL.
+- **Keep the GitHub repository private.** A licence gate stops casual copies from running; it cannot stop someone who already has the full source from editing out the check. Repo visibility is the first line of defence: GitHub → **Settings → General → Danger Zone → Change visibility → Private** (or use a token with *Administration: Read and write*). If you want only selected people to self-host, keep the repo private and share access with them individually; if it stays public, anyone who gets a portable key can run a copy.
 - Self-check: `curl -s http://localhost:8089/api/license` → `{"valid":true,"licensee":"shadowx29",...}`, and `curl -s http://localhost:8089/health` → `"licensed":true`. (Rust API, when running: `curl -s http://localhost:8081/api/license`.)
 
 ## Stacks
