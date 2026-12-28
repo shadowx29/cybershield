@@ -21,20 +21,18 @@ jobs:
         run: mvn -B -f java/pom.xml test package -DskipTests=false
 
   frontend:
-    name: React frontend (npm)
+    name: React frontend (Bun)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          bun-version: latest
       - name: Install
-        run: npm ci
+        run: bun install --frozen-lockfile
         working-directory: frontend
       - name: Build (same-origin /api proxy)
-        run: npm run build
+        run: bun run build
         working-directory: frontend
         env:
           VITE_API_URL: ''

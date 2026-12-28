@@ -31,7 +31,7 @@ Full-stack cyber threat detection & fraud protection platform.
 | **Frontend (React) + Java API + MySQL** | App **http://localhost:8089** · API `:8082` · DB `:3307` | `sg docker -c 'docker compose -f docker-compose.java.yml up -d --build'` |
 | Rust API + Postgres (optional, kept) | API `:8081`, DB `:5432` | `sg docker -c 'docker compose -f docker-compose.rust.yml up -d --build'` |
 
-The frontend's nginx proxies `/api/*` and `/api/v1/ws/*` to the Java API, so the browser only talks to one origin.
+The frontend's nginx proxies `/api/*` and `/api/v1/ws/*` to the Java API, so the browser only talks to one origin. Frontend dependencies are installed and built with **Bun** (`bun install --frozen-lockfile`, `bun run build`); the lockfile is `frontend/bun.lock` — npm is not used.
 
 ## Setup (required)
 
