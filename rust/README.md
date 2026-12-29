@@ -32,8 +32,8 @@ AI-powered cyber threat detection & fraud protection backend built with **Axum**
 PostgreSQL runs in a Docker container — no host PostgreSQL needed.
 
 ```bash
-cd /home/appu/cybershield
-sg docker -c 'docker compose -f docker-compose.rust.yml up -d --build'
+# from the repository root (needs .env with JWT_SECRET and LICENSE_KEY)
+docker compose -f docker-compose.rust.yml up -d --build
 curl http://localhost:8081/health
 ```
 
@@ -48,9 +48,9 @@ The backend automatically applies `migrations/001_init.sql` on startup.
 Requires a PostgreSQL container on `localhost:5432`:
 
 ```bash
-sg docker -c 'docker run -d --name cybershield-pg -p 5432:5432 \
+docker run -d --name cybershield-pg -p 5432:5432 \
   -e POSTGRES_USER=cybershield -e POSTGRES_PASSWORD=cybershield \
-  -e POSTGRES_DB=cybershield postgres:16-alpine'
+  -e POSTGRES_DB=cybershield postgres:16-alpine
 
 cd rust
 export DATABASE_URL=postgres://cybershield:cybershield@localhost:5432/cybershield

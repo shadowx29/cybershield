@@ -1,7 +1,9 @@
 # CyberShield AI — Java backend stack (runs ALONGSIDE the Rust stack)
 # Rust: docker-compose.rust.yml (ports 8081 / 5432)
 # Java: this file               (ports 8082 / 3307)
-# Usage: sg docker -c 'docker compose -f docker-compose.java.yml up -d --build'
+# Fresh clone: ./scripts/start.sh --license-key 'CS1....'  (creates .env, builds, starts, checks health)
+# Manual:      docker compose -f docker-compose.java.yml up -d --build
+# Stop:        ./scripts/start.sh --down  (or docker compose -f docker-compose.java.yml down)
 
 services:
   mysql-java:

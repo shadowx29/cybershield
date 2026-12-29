@@ -1,6 +1,6 @@
 # ============ CyberShield AI — Rust Backend Stack ============
 # Usage:
-#   sg docker -c 'docker compose -f docker-compose.rust.yml up -d --build'
+#   docker compose -f docker-compose.rust.yml up -d --build
 #
 # Postgres runs in Docker (no host PostgreSQL required).
 # The backend connects via DATABASE_URL at the `postgres` service hostname.

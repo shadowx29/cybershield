@@ -12,6 +12,7 @@ java/target/
 # Licence material — never commit keys
 *.pem
 license.key
+.license-key
 secrets/
 
 # Logs

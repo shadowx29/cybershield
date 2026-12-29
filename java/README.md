@@ -10,8 +10,10 @@ Full Java port of the Rust backend, **running alongside it** — no Rust service
 ## Run
 
 ```bash
-cd /home/appu/cybershield
-sg docker -c 'docker compose -f docker-compose.java.yml up -d --build'
+# from the repository root
+./scripts/start.sh --license-key 'CS1....'     # generates .env, builds and starts everything
+# or manually, with .env already set up:
+docker compose -f docker-compose.java.yml up -d --build
 curl http://localhost:8082/health
 ```
 
