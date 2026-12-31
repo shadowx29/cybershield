@@ -19,6 +19,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Set;
 
 /**
  * Offline licence verification for CyberShield AI.
@@ -41,6 +42,18 @@ public class LicenseService {
 
     static final String PRODUCT = "cybershield-ai";
     static final String PREFIX = "CS1";
+
+    /**
+     * SHA-256 (hex) of the base64url signature segment of licence keys that have been
+     * withdrawn. Checked before the signature so a leaked portable key stops working as
+     * soon as the owner updates. The current owner key and newly issued bound keys are
+     * not listed here.
+     */
+    static final Set<String> REVOKED_SIGNATURE_SHA256 = Set.of(
+            // Old portable "self-host" key (no machine or instance binding), revoked 2026-12-31.
+            "35d373dfebc9ae0643745d108fedd4ea8e3194552915b5da05ded6b8fa8ad7d6",
+            // Old unbound owner key (instance "primary"), superseded by the machine-bound key.
+            "f8d4339e8802529fb6f8de07b824132975666ba5e0bd8ae194286bc677ae4e32");
 
     private final String keyProperty;
     private final String fileProperty;
@@ -97,6 +110,9 @@ public class LicenseService {
         if (parts.length != 3 || !PREFIX.equals(parts[0]))
             return invalid("Licence key is malformed.");
         try {
+            if (REVOKED_SIGNATURE_SHA256.contains(sha256Hex(parts[2]))) {
+                return invalid("Licence has been revoked.");
+            }
             byte[] payloadBytes = Base64.getUrlDecoder().decode(parts[1]);
             byte[] signature = Base64.getUrlDecoder().decode(parts[2]);
 
@@ -146,6 +162,15 @@ public class LicenseService {
             return HexFormat.of().formatHex(digest).substring(0, 32);
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    static String sha256Hex(String text) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-256 is required", e);
         }
     }
 

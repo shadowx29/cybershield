@@ -28,6 +28,7 @@ The script is just a wrapper around `scripts/selfhost-setup.sh` + `docker compos
 
 - **Signed offline licence key — enforced by both backends.** The Java API and the Rust API require the same `LICENSE_KEY` (`CS1.<payload>.<signature>`, Ed25519). Only the public key is in this repo — the private key never is. Without a valid key every request other than `/health` and `/api/license` returns `403 UNLICENSED_COPY` (the Rust API also leaves its root `/` info page open), no admin account is seeded, and the frontend shows an **Unlicensed copy** lock screen.
 - **Bound to the owner's machine and instance.** Keys can carry a `machine` claim (fingerprint of `/etc/machine-id`, mounted read-only into `java-app`) and an `instance` claim checked against `LICENSE_INSTANCE`, so even a leaked key does not work on another machine.
+- **Revocation list.** Withdrawn keys are rejected by both backends before the signature is checked (`REVOKED_SIGNATURE_SHA256` in `LicenseService` and `rust/src/license.rs`). The earlier unbound portable self-host key and the old unbound owner key are revoked as of 2026-12-31: updating with one of them returns `403 UNLICENSED_COPY` / `"Licence has been revoked."`. Newly issued machine-bound keys are not affected.
 - **No built-in admin password.** On a fresh database the admin account is only seeded when `ADMIN_PASSWORD` is set in `.env`.
 - **Issuing or renewing a key (owner only):**
   ```bash
@@ -35,13 +36,14 @@ The script is just a wrapper around `scripts/selfhost-setup.sh` + `docker compos
   docker compose -f docker-compose.java.yml up -d java-app
   ```
   Options: `--licensee NAME`, `--days N`, `--expires EPOCH`, `--no-machine`, `--instance NAME`, `--key FILE`. The private key lives at `~/.config/cybershield/license-private.pem` (mode 600) — keep it safe, back it up, never commit or share it.
-- **Letting other people self-host.** Issue a portable key that is not tied to your machine and share it with the person, together with the project:
+- **Letting other people self-host (avoid unless deliberate).** A portable key (no `machine` claim) works on any machine it is copied to, so it is how copies leak. Prefer the hosted app, or bind each key to the person's machine / a named instance and give it a short lifetime:
   ```bash
-  scripts/license-issue.sh --licensee "their-name" --no-machine --instance ""
+  # bind to the other machine's /etc/machine-id and expire in 14 days
+  scripts/license-issue.sh --licensee "their-name" --machine-id /path/to/their-machine-id --instance "" --days 14
   ```
-  On their machine they clone the repo, run `./scripts/start.sh --license-key 'CS1....'` (creates `.env` with fresh JWT/admin secrets plus the key, builds and starts the stack) and open `http://localhost:8089`. They can create their own accounts on the Register page. The manual equivalent is `scripts/selfhost-setup.sh --license-key 'CS1....'` followed by `docker compose -f docker-compose.java.yml up -d --build`.
+  Only if you truly need a portable key, issue it explicitly with `--no-machine --days 7` (the script warns) and keep the repo private. On their machine they run `./scripts/start.sh --license-key 'CS1....'` (creates `.env` with fresh JWT/admin secrets plus the key) and open `http://localhost:8089`.
 - **Letting other people use your running instance.** Registration is open, so anyone you share the link with can create an account at `/register`. Use a Cloudflare Tunnel (see below) to make your instance reachable from anywhere — a quick tunnel gives a temporary `*.trycloudflare.com` link, while a named tunnel token gives a stable URL.
-- **Keep the GitHub repository private.** A licence gate stops casual copies from running; it cannot stop someone who already has the full source from editing out the check. Repo visibility is the first line of defence: GitHub → **Settings → General → Danger Zone → Change visibility → Private** (or use a token with *Administration: Read and write*). If you want only selected people to self-host, keep the repo private and share access with them individually; if it stays public, anyone who gets a portable key can run a copy.
+- **Keep the GitHub repository private.** A licence gate stops casual copies from running; it cannot stop someone who already has the full source from editing out the check. Repo visibility is the first line of defence: GitHub → **Settings → General → Danger Zone → Change visibility → Private** (or use a token with *Administration: Read and write*). If you want only selected people to self-host, keep the repo private and share access with them individually; if it stays public, anyone who gets a portable key can run a copy. An already-running clone with the old code and old key cannot be switched off remotely because verification is offline — take down any public copy it is hosted on (DMCA / host abuse report) and make the repo private so no new clones or updates are possible.
 - Self-check: `curl -s http://localhost:8089/api/license` → `{"valid":true,"licensee":"shadowx29",...}`, and `curl -s http://localhost:8089/health` → `"licensed":true`. (Rust API, when running: `curl -s http://localhost:8081/api/license`.)
 
 ## Stacks

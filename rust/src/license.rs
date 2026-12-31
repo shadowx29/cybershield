@@ -18,6 +18,20 @@ const PUBLIC_KEY_RAW_HEX: &str = "e6fc637b318f3b651d16c07b0997846c7e7b6d3ced4887
 const PRODUCT: &str = "cybershield-ai";
 const PREFIX: &str = "CS1";
 
+/// SHA-256 (hex) of the base64url signature segment of licence keys that have been
+/// withdrawn. Mirrors `LicenseService.REVOKED_SIGNATURE_SHA256` in the Java backend.
+const REVOKED_SIGNATURE_SHA256: [&str; 2] = [
+    // Old portable "self-host" key (no machine or instance binding), revoked 2026-12-31.
+    "35d373dfebc9ae0643745d108fedd4ea8e3194552915b5da05ded6b8fa8ad7d6",
+    // Old unbound owner key (instance "primary"), superseded by the machine-bound key.
+    "f8d4339e8802529fb6f8de07b824132975666ba5e0bd8ae194286bc677ae4e32",
+];
+
+fn revoked_signature(signature_b64: &str) -> bool {
+    let digest = hex::encode(Sha256::digest(signature_b64.as_bytes()));
+    REVOKED_SIGNATURE_SHA256.iter().any(|r| r.eq_ignore_ascii_case(&digest))
+}
+
 #[derive(Clone, Serialize)]
 pub struct LicenseStatus {
     pub valid: bool,
@@ -102,6 +116,9 @@ fn verify(key: &str) -> LicenseStatus {
     let parts: Vec<&str> = key.split('.').collect();
     if parts.len() != 3 || parts[0] != PREFIX {
         return LicenseStatus::invalid("Licence key is malformed.");
+    }
+    if revoked_signature(parts[2]) {
+        return LicenseStatus::invalid("Licence has been revoked.");
     }
     let b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD;
     let (payload, sig) = match (b64.decode(parts[1]), b64.decode(parts[2])) {
@@ -213,6 +230,15 @@ mod tests {
         assert!(!verify("not-a-key").valid);
         assert!(!verify("CS1.abc.def").valid);
         assert!(!verify("CS2.abc.def").valid);
+    }
+
+    #[test]
+    fn flags_revoked_signature_hashes() {
+        assert!(revoked_signature("not-really-a-signature") == false);
+        for digest in REVOKED_SIGNATURE_SHA256 {
+            assert_eq!(digest.len(), 64);
+            assert!(digest.chars().all(|c| c.is_ascii_hexdigit()));
+        }
     }
 
     #[test]

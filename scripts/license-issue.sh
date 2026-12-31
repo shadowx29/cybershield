@@ -57,6 +57,11 @@ done
 command -v openssl >/dev/null || { echo "openssl is required" >&2; exit 1; }
 command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
 
+if [ "$BIND_MACHINE" = 0 ]; then
+  echo "WARNING: --no-machine creates a portable key that works on any machine it is copied to." >&2
+  echo "         Prefer machine binding and a short --days value, and keep the repository private." >&2
+fi
+
 NOW=$(date +%s)
 if [ -n "$DAYS" ]; then EXPIRES=$((NOW + DAYS * 86400)); fi
 [[ "$EXPIRES" =~ ^[0-9]+$ ]] || { echo "Expiry must be numeric" >&2; exit 2; }
