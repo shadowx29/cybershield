@@ -23,7 +23,6 @@ sqlx = { version = "0.7", features = ["postgres", "runtime-tokio-rustls", "chron
 jsonwebtoken = "9"
 argon2 = "0.5"
 rand = "0.8"
-totp-rs = { version = "6", features = ["otpauth", "gen_secret"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 chrono = { version = "0.4", features = ["serde"] }
 

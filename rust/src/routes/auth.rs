@@ -21,45 +21,12 @@ pub struct RegisterRequest {
 pub struct LoginRequest {
     pub username_or_email: String,
     pub password: String,
-    /// TOTP code, required when the account has 2FA enabled.
-    pub totp_code: Option<String>,
-}
-
-#[derive(Deserialize)]
-pub struct Verify2FARequest {
-    pub user_id: String,
-    pub code: String,
-}
-
-#[derive(Deserialize)]
-pub struct TwoFACodeRequest {
-    pub code: String,
-}
-
-// ============ TOTP 2FA HELPERS ============
-
-fn build_totp(secret_b32: &str, account: &str) -> Result<totp_rs::Totp, String> {
-    let secret = totp_rs::Secret::try_from_base32(secret_b32)
-        .map_err(|e| format!("Invalid TOTP secret: {}", e))?;
-    totp_rs::Builder::new()
-        .with_secret(secret)
-        .with_account_name(account)
-        .with_issuer(Some("CyberShield AI"))
-        .build()
-        .map_err(|e| format!("TOTP build error: {}", e))
-}
-
-fn verify_totp_code(secret_b32: &str, account: &str, code: &str) -> bool {
-    build_totp(secret_b32, account)
-        .map(|totp| totp.check_current(code.trim()).is_some())
-        .unwrap_or(false)
 }
 
 #[derive(Deserialize)]
 pub struct UpdateProfileRequest {
     pub username: Option<String>,
     pub email: Option<String>,
-    pub two_factor_enabled: Option<bool>,
 }
 
 // ============ HANDLERS ============
@@ -86,7 +53,7 @@ pub async fn register(
     // Insert user
     let result = sqlx::query!(
         r#"INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3)
-           RETURNING id, username, email, role, security_score, two_factor_enabled, created_at"#,
+           RETURNING id, username, email, role, security_score, created_at"#,
         req.username, req.email, password_hash
     )
     .fetch_one(&state.db)
@@ -105,7 +72,6 @@ pub async fn register(
         "email": result.email,
         "role": result.role,
         "security_score": result.security_score,
-        "two_factor_enabled": result.two_factor_enabled,
         "created_at": result.created_at.map(|t| t.to_rfc3339())
     });
 
@@ -130,7 +96,7 @@ pub async fn login(
     Json(req): Json<LoginRequest>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
     let user = sqlx::query!(
-        r#"SELECT id, username, email, password_hash, role, two_factor_enabled, two_factor_secret, security_score
+        r#"SELECT id, username, email, password_hash, role, security_score
            FROM users WHERE username = $1 OR email = $1 LIMIT 1"#,
         req.username_or_email
     )
@@ -145,27 +111,6 @@ pub async fn login(
 
     if !valid {
         return Err(err(StatusCode::UNAUTHORIZED, "Invalid credentials"));
-    }
-
-    // Enforce two-factor authentication when enabled
-    if user.two_factor_enabled.unwrap_or(false) {
-        let code = req.totp_code.as_deref().unwrap_or("");
-        let verified = user
-            .two_factor_secret
-            .as_deref()
-            .map(|secret| verify_totp_code(secret, &user.username, code))
-            .unwrap_or(false);
-
-        if !verified {
-            return Err((
-                StatusCode::UNAUTHORIZED,
-                Json(json!({
-                    "error": true,
-                    "message": "Two-factor authentication code required or invalid",
-                    "requires_2fa": true
-                })),
-            ));
-        }
     }
 
     // Generate JWT
@@ -203,208 +148,8 @@ pub async fn login(
             "username": user.username,
             "email": user.email,
             "role": user.role,
-            "security_score": user.security_score,
-            "two_factor_enabled": user.two_factor_enabled
+            "security_score": user.security_score
         }
-    })))
-}
-
-pub async fn verify_2fa(
-    State(state): State<Arc<AppState>>,
-    Json(req): Json<Verify2FARequest>,
-) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let uid = uuid::Uuid::parse_str(&req.user_id)
-        .map_err(|_| err(StatusCode::BAD_REQUEST, "Invalid user ID"))?;
-
-    let user = sqlx::query!(
-        r#"SELECT username, two_factor_secret, two_factor_enabled FROM users WHERE id = $1"#,
-        uid
-    )
-    .fetch_optional(&state.db)
-    .await
-    .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &format!("DB error: {}", e)))?
-    .ok_or_else(|| err(StatusCode::NOT_FOUND, "User not found"))?;
-
-    let verified = match user.two_factor_secret.as_deref() {
-        Some(secret) => verify_totp_code(secret, &user.username, &req.code),
-        None => false,
-    };
-
-    Ok(ok(json!({
-        "verified": verified,
-        "enabled": user.two_factor_enabled.unwrap_or(false)
-    })))
-}
-
-pub async fn setup_2fa(
-    State(state): State<Arc<AppState>>,
-    headers: axum::http::HeaderMap,
-) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let user_id = crate::middleware::jwt::extract_user_id(&headers, &state.jwt_secret)?;
-    let uid = uuid::Uuid::parse_str(&user_id)
-        .map_err(|_| err(StatusCode::UNAUTHORIZED, "Invalid user ID"))?;
-
-    let user = sqlx::query!(
-        r#"SELECT username, two_factor_enabled FROM users WHERE id = $1"#,
-        uid
-    )
-    .fetch_optional(&state.db)
-    .await
-    .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &format!("DB error: {}", e)))?
-    .ok_or_else(|| err(StatusCode::NOT_FOUND, "User not found"))?;
-
-    if user.two_factor_enabled.unwrap_or(false) {
-        return Err(err(
-            StatusCode::CONFLICT,
-            "Two-factor authentication is already enabled. Disable it first.",
-        ));
-    }
-
-    // Generate a fresh secret and persist it (activation happens on enable)
-    let secret = totp_rs::Secret::generate();
-    let secret_b32 = secret.to_base32();
-
-    let totp = build_totp(&secret_b32, &user.username)
-        .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &e))?;
-    let otpauth_url = totp
-        .to_url()
-        .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()))?;
-
-    sqlx::query!(
-        r#"UPDATE users SET two_factor_secret = $1, updated_at = NOW() WHERE id = $2"#,
-        secret_b32,
-        uid
-    )
-    .execute(&state.db)
-    .await
-    .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &format!("DB error: {}", e)))?;
-
-    let _ = sqlx::query(
-        r#"INSERT INTO audit_logs (user_id, action, resource_type, details)
-           VALUES ($1, '2fa_setup', 'user', $2)"#,
-    )
-    .bind(uid)
-    .bind(json!({ "action": "totp_secret_generated" }))
-    .execute(&state.db)
-    .await;
-
-    Ok(ok(json!({
-        "message": "Scan the otpauth URL with an authenticator app (Google Authenticator, Authy, Microsoft Authenticator), then call /api/auth/2fa/enable with a valid code.",
-        "secret": secret_b32,
-        "otpauth_url": otpauth_url,
-        "algorithm": "SHA1",
-        "digits": 6,
-        "period_secs": 30,
-        "enabled": false
-    })))
-}
-
-pub async fn enable_2fa(
-    State(state): State<Arc<AppState>>,
-    headers: axum::http::HeaderMap,
-    Json(req): Json<TwoFACodeRequest>,
-) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let user_id = crate::middleware::jwt::extract_user_id(&headers, &state.jwt_secret)?;
-    let uid = uuid::Uuid::parse_str(&user_id)
-        .map_err(|_| err(StatusCode::UNAUTHORIZED, "Invalid user ID"))?;
-
-    let user = sqlx::query!(
-        r#"SELECT username, two_factor_secret, two_factor_enabled FROM users WHERE id = $1"#,
-        uid
-    )
-    .fetch_optional(&state.db)
-    .await
-    .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &format!("DB error: {}", e)))?
-    .ok_or_else(|| err(StatusCode::NOT_FOUND, "User not found"))?;
-
-    if user.two_factor_enabled.unwrap_or(false) {
-        return Err(err(StatusCode::CONFLICT, "Two-factor authentication already enabled"));
-    }
-
-    let secret = user
-        .two_factor_secret
-        .as_deref()
-        .ok_or_else(|| err(StatusCode::CONFLICT, "No pending 2FA setup. Call /api/auth/2fa/setup first."))?;
-
-    if !verify_totp_code(secret, &user.username, &req.code) {
-        return Err(err(StatusCode::UNAUTHORIZED, "Invalid or expired 2FA code"));
-    }
-
-    sqlx::query!(
-        r#"UPDATE users SET two_factor_enabled = TRUE, updated_at = NOW() WHERE id = $1"#,
-        uid
-    )
-    .execute(&state.db)
-    .await
-    .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &format!("DB error: {}", e)))?;
-
-    let _ = sqlx::query(
-        r#"INSERT INTO audit_logs (user_id, action, resource_type, details)
-           VALUES ($1, '2fa_enabled', 'user', $2)"#,
-    )
-    .bind(uid)
-    .bind(json!({ "method": "totp" }))
-    .execute(&state.db)
-    .await;
-
-    Ok(ok(json!({
-        "message": "Two-factor authentication enabled successfully",
-        "enabled": true
-    })))
-}
-
-pub async fn disable_2fa(
-    State(state): State<Arc<AppState>>,
-    headers: axum::http::HeaderMap,
-    Json(req): Json<TwoFACodeRequest>,
-) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let user_id = crate::middleware::jwt::extract_user_id(&headers, &state.jwt_secret)?;
-    let uid = uuid::Uuid::parse_str(&user_id)
-        .map_err(|_| err(StatusCode::UNAUTHORIZED, "Invalid user ID"))?;
-
-    let user = sqlx::query!(
-        r#"SELECT username, two_factor_secret, two_factor_enabled FROM users WHERE id = $1"#,
-        uid
-    )
-    .fetch_optional(&state.db)
-    .await
-    .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &format!("DB error: {}", e)))?
-    .ok_or_else(|| err(StatusCode::NOT_FOUND, "User not found"))?;
-
-    if !user.two_factor_enabled.unwrap_or(false) {
-        return Err(err(StatusCode::CONFLICT, "Two-factor authentication is not enabled"));
-    }
-
-    let secret = user
-        .two_factor_secret
-        .as_deref()
-        .ok_or_else(|| err(StatusCode::CONFLICT, "No 2FA secret on file"))?;
-
-    if !verify_totp_code(secret, &user.username, &req.code) {
-        return Err(err(StatusCode::UNAUTHORIZED, "Invalid or expired 2FA code"));
-    }
-
-    sqlx::query!(
-        r#"UPDATE users SET two_factor_enabled = FALSE, two_factor_secret = NULL, updated_at = NOW()
-           WHERE id = $1"#,
-        uid
-    )
-    .execute(&state.db)
-    .await
-    .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &format!("DB error: {}", e)))?;
-
-    let _ = sqlx::query(
-        r#"INSERT INTO audit_logs (user_id, action, resource_type, details)
-           VALUES ($1, '2fa_disabled', 'user', $2)"#,
-    )
-    .bind(uid)
-    .bind(json!({ "method": "totp" }))
-    .execute(&state.db)
-    .await;
-
-    Ok(ok(json!({
-        "message": "Two-factor authentication disabled",
-        "enabled": false
     })))
 }
 
@@ -415,7 +160,7 @@ pub async fn get_profile(
     let user_id = crate::middleware::jwt::extract_user_id(&headers, &state.jwt_secret)?;
 
     let user = sqlx::query(
-        r#"SELECT id, username, email, role, security_score, two_factor_enabled, is_active, created_at
+        r#"SELECT id, username, email, role, security_score, is_active, created_at
            FROM users WHERE id = $1"#,
     )
     .bind(uuid::Uuid::parse_str(&user_id).unwrap_or_default())
@@ -463,13 +208,6 @@ pub async fn update_profile(
             .execute(&state.db)
             .await
             .map_err(|e| err(StatusCode::CONFLICT, &format!("Update failed: {}", e)))?;
-    }
-
-    if let Some(two_fa) = req.two_factor_enabled {
-        sqlx::query!("UPDATE users SET two_factor_enabled = $1, updated_at = NOW() WHERE id = $2", two_fa, uid)
-            .execute(&state.db)
-            .await
-            .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, &format!("Update failed: {}", e)))?;
     }
 
     Ok(ok(json!({ "message": "Profile updated successfully" })))
@@ -521,7 +259,7 @@ pub async fn security_score(
     let uid = uuid::Uuid::parse_str(&user_id).unwrap_or_default();
 
     let user = sqlx::query!(
-        r#"SELECT security_score, two_factor_enabled FROM users WHERE id = $1"#,
+        r#"SELECT security_score FROM users WHERE id = $1"#,
         uid
     )
     .fetch_one(&state.db)
@@ -541,7 +279,6 @@ pub async fn security_score(
         "security_score": user.security_score,
         "breakdown": {
             "base_score": 50,
-            "two_factor_bonus": if user.two_factor_enabled.unwrap_or(false) { 20 } else { 0 },
             "scan_activity_bonus": std::cmp::min(scan_count * 2, 20),
             "learning_bonus": std::cmp::min(completed_courses * 5, 10)
         },
@@ -593,15 +330,14 @@ pub async fn get_user_dashboard(
     .await;
 
     // Security score (same logic as /auth/security-score)
-    let security: (Option<i32>, Option<bool>) = sqlx::query_as(
-        r#"SELECT security_score, two_factor_enabled FROM users WHERE id = $1"#,
+    let security: (Option<i32>,) = sqlx::query_as(
+        r#"SELECT security_score FROM users WHERE id = $1"#,
     )
     .bind(uid)
     .fetch_one(&state.db)
     .await
-    .unwrap_or((None, None));
+    .unwrap_or((None,));
     let security_score: i64 = security.0.unwrap_or(50) as i64
-        + if security.1.unwrap_or(false) { 20 } else { 0 }
         + std::cmp::min(total_scans * 2, 20)
         + std::cmp::min(courses_completed * 5, 10);
 

@@ -29,7 +29,7 @@ The script is just a wrapper around `scripts/selfhost-setup.sh` + `docker compos
 - **Signed offline licence key — enforced by both backends.** The Java API and the Rust API require the same `LICENSE_KEY` (`CS1.<payload>.<signature>`, Ed25519). Only the public key is in this repo — the private key never is. Without a valid key every request other than `/health` and `/api/license` returns `403 UNLICENSED_COPY` (the Rust API also leaves its root `/` info page open), no admin account is seeded, and the frontend shows an **Unlicensed copy** lock screen.
 - **Bound to the owner's machine and instance.** Keys can carry a `machine` claim (fingerprint of `/etc/machine-id`, mounted read-only into `java-app`) and an `instance` claim checked against `LICENSE_INSTANCE`, so even a leaked key does not work on another machine.
 - **Revocation list.** Withdrawn keys are rejected by both backends before the signature is checked (`REVOKED_SIGNATURE_SHA256` in `LicenseService` and `rust/src/license.rs`). The earlier unbound portable self-host key and the old unbound owner key are revoked as of 2026-12-31: updating with one of them returns `403 UNLICENSED_COPY` / `"Licence has been revoked."`. Newly issued machine-bound keys are not affected.
-- **No built-in admin password.** On a fresh database the admin account is only seeded when `ADMIN_PASSWORD` is set in `.env`.
+- **No built-in admin password.** The admin login is controlled by `ADMIN_PASSWORD` in `.env` (username `admin`). On a fresh database the admin account is created with that value; if you change `ADMIN_PASSWORD` later and restart `java-app`, the stored password is updated to match, so the value in `.env` always works. With an empty `ADMIN_PASSWORD` no admin account is created. Other users create their own accounts at `/register`.
 - **Issuing or renewing a key (owner only):**
   ```bash
   scripts/license-issue.sh --write-env .env    # binds to this machine, valid until 2100
@@ -73,7 +73,7 @@ scripts/license-issue.sh --write-env .env
 docker compose -f docker-compose.java.yml up -d --build
 ```
 
-Both backends **refuse to start without `JWT_SECRET`** — there is no default secret. Without a valid licence key the app starts in a locked state and refuses every API request, and no admin account is seeded. `ADMIN_PASSWORD` in `.env` only seeds the admin account on a **fresh** database (no default admin password exists).
+Both backends **refuse to start without `JWT_SECRET`** — there is no default secret. Without a valid licence key the app starts in a locked state and refuses every API request, and no admin account is seeded. `ADMIN_PASSWORD` in `.env` is the source of truth for the admin login (username `admin`): the account is created on a fresh database, and if the value changes it is applied to the existing account on the next start. View it with `grep '^ADMIN_PASSWORD=' .env`; to reset the admin password, edit that line and run `docker compose -f docker-compose.java.yml up -d --force-recreate java-app`. Everyone else can register at `/register`.
 
 ## Cloudflare Tunnel (expose the web app publicly)
 
@@ -102,7 +102,7 @@ nginx uses `CF-Connecting-IP` when present so per-IP rate limiting still works b
 
 - JWT in `httpOnly; SameSite=Lax` cookie (add `Secure` with `COOKIE_SECURE=true` when serving over HTTPS) — JavaScript cannot read it
 - Server-side token revocation on logout (`jti` denylist)
-- BCrypt password hashing, real TOTP 2FA, role-based admin guard
+- BCrypt password hashing, role-based admin guard
 - CORS echoes browser origin with credentials for local/preview/tunnel access; 25 MB upload cap; per-IP rate limiting
 
 ## CI

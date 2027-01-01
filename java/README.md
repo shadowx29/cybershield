@@ -37,7 +37,7 @@ Security notes: JWT is delivered as an `httpOnly; SameSite=Lax` cookie (never re
 
 | Module | Prefix |
 |---|---|
-| Auth (register/login/profile/2FA TOTP/sessions/security score) | `/api/auth/*` |
+| Auth (register/login/profile/sessions/security score) | `/api/auth/*` |
 | User dashboard + scan history | `/api/v1/dashboard`, `/api/v1/*/history` |
 | AI fraud detection (0–100 score + explanations) | `/api/v1/fraud/*` |
 | URL scanner | `/api/v1/url/*` |
@@ -55,7 +55,7 @@ Security notes: JWT is delivered as an `httpOnly; SameSite=Lax` cookie (never re
 | Admin / SOC (403 for non-admins) | `/api/v1/admin/*` |
 | WebSocket live alerts | `/api/v1/ws/alerts` |
 
-Security: BCrypt password hashing, JWT (auth0 java-jwt, 24h), real TOTP 2FA (RFC 6238, base32 secrets), optional-JWT scan attribution, per-IP rate limiting (10/min on `/api/auth/*`, 100/min elsewhere), role-based admin guard.
+Security: BCrypt password hashing, JWT (auth0 java-jwt, 24h), optional-JWT scan attribution, per-IP rate limiting (10/min on `/api/auth/*`, 100/min elsewhere), role-based admin guard.
 
 ## Quick test
 
@@ -72,16 +72,13 @@ curl -X POST $B/api/v1/fraud/analyze -H 'Content-Type: application/json' \
 curl -s $B/api/v1/dashboard -H "Authorization: Bearer $TOKEN"
 ```
 
-2FA: `POST /api/auth/2fa/setup` → returns `secret` + `otpauth_url`; then
-`POST /api/auth/2fa/enable` with `{"code":"123456"}`. After that, login requires `totp_code`.
-
 ## Source layout
 
 ```
 src/main/java/com/cybershield/
 ├── Application.java              # bootstrap + /health
-├── common/                       # Api, ApiException, Jwt, Totp, WebConfig (auth + rate-limit filters)
-├── auth/AuthController.java      # auth, 2FA, dashboard, scan history
+├── common/                       # Api, ApiException, Jwt, WebConfig (auth + rate-limit filters)
+├── auth/AuthController.java      # auth, dashboard, scan history
 ├── scanners/ScannersController.java   # fraud, URL, APK, QR, payment, digital arrest
 ├── security/SecurityController.java   # threat intel, network, forensics, browser, admin
 └── security/AiReportLearningController.java # AI analysis, reporting (PDF), learning, WebSocket

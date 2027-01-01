@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3)\n           RETURNING id, username, email, role, security_score, two_factor_enabled, created_at",
+  "query": "INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3)\n           RETURNING id, username, email, role, security_score, created_at",
   "describe": {
     "columns": [
       {
@@ -30,11 +30,6 @@
       },
       {
         "ordinal": 5,
-        "name": "two_factor_enabled",
-        "type_info": "Bool"
-      },
-      {
-        "ordinal": 6,
         "name": "created_at",
         "type_info": "Timestamptz"
       }
@@ -52,9 +47,8 @@
       false,
       true,
       true,
-      true,
       true
     ]
   },
-  "hash": "8484eedb4a47205af8f17cae2dc9d5fb926ae9f9a03cd70c27995c49db4f9ce3"
+  "hash": "d79dd0361f10d3d0a18a0f783615ec99c3795dec33fdd3e037c216fca8f5eccd"
 }

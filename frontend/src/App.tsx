@@ -3,13 +3,13 @@ import { Routes, Route, NavLink, useLocation, useNavigate, Navigate } from 'reac
 import {
   LayoutDashboard, MessageSquareWarning, Globe2, Smartphone, QrCode, CreditCard,
   ShieldAlert, Radar, Network, FileSearch, Sparkles, BookOpen, FileText, UsersRound,
-  Bell, ChevronDown, Menu, X, User, ShieldCheck, LogOut,
+  Bell, ChevronDown, Menu, X, User, LogOut,
 } from 'lucide-react';
 import { Logo, Toaster } from './components';
 import { api, apiAuth, API_BASE, logout, toast } from './api';
 import Landing from './pages/Landing';
 import Unlicensed from './pages/Unlicensed';
-import { Login, Register, TwoFactorSetup } from './pages/Auth';
+import { Login, Register } from './pages/Auth';
 import Dashboard from './pages/Dashboard';
 import { FraudAnalyzer, UrlScanner, ApkScanner, QrScanner, PaymentScanner, DigitalArrest, AiAnalysis } from './pages/Scanners';
 import { ThreatIntel, NetworkMonitor, Forensics } from './pages/Security';
@@ -95,9 +95,6 @@ function ProfileMenu({ name }: { name: string }) {
           <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-ink hover:bg-gray-50" onClick={openProfile}>
             <User size={15} /> Profile
           </button>
-          <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-ink hover:bg-gray-50" onClick={() => { setOpen(false); nav('/setup-2fa'); }}>
-            <ShieldCheck size={15} /> Security &amp; 2FA
-          </button>
           <div className="my-1.5" />
           <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-risk-high hover:bg-risk-highbg" onClick={signOut}>
             <LogOut size={15} /> Sign out
@@ -120,9 +117,7 @@ function ProfileMenu({ name }: { name: string }) {
                 <div className="flex justify-between gap-3"><span className="text-muted">Email</span><span className="font-semibold break-all text-right">{profile.email}</span></div>
                 <div className="flex justify-between gap-3"><span className="text-muted">Role</span><span className="font-semibold uppercase">{profile.role}</span></div>
                 <div className="flex justify-between gap-3"><span className="text-muted">Security score</span><span className="font-semibold">{profile.security_score ?? '—'}</span></div>
-                <div className="flex justify-between gap-3"><span className="text-muted">Two-factor auth</span><span className="font-semibold">{profile.two_factor_enabled ? 'Enabled' : 'Disabled'}</span></div>
                 <div className="pt-3 flex gap-2">
-                  <button className="btn-outline flex-1" onClick={() => { setProfileOpen(false); nav('/setup-2fa'); }}>Manage 2FA</button>
                   <button className="btn-primary flex-1" onClick={() => setProfileOpen(false)}>Close</button>
                 </div>
               </div>
@@ -223,7 +218,6 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/setup-2fa" element={<TwoFactorSetup />} />
         <Route path="/app" element={<Navigate to="/app/dashboard" replace />} />
         <Route path="/app/dashboard" element={wrap(<Dashboard />)} />
         <Route path="/app/fraud" element={wrap(<FraudAnalyzer />)} />

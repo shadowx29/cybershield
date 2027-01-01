@@ -21,7 +21,7 @@ class AuthController {
     @Value("${app.cookie-secure:false}") boolean cookieSecure;
     AuthController(JdbcTemplate db, Jwt jwt) { this.db = db; this.jwt = jwt; }
 
-    static final String SELECT = "SELECT id, username, email, role, password_hash, two_factor_secret, two_factor_enabled, security_score FROM java_users";
+    static final String SELECT = "SELECT id, username, email, role, password_hash, security_score FROM java_users";
 
     boolean secureCookie(HttpServletRequest req) {
         return cookieSecure || "https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto"));
@@ -40,12 +40,10 @@ class AuthController {
 
     @PostMapping("/login")
     Map<String, Object> login(@RequestBody Map<String, Object> b, HttpServletRequest req, HttpServletResponse res) {
-        String who = str(b, "username_or_email"), pass = str(b, "password"), code = str(b, "totp_code");
+        String who = str(b, "username_or_email"), pass = str(b, "password");
         List<Map<String, Object>> rows = db.queryForList(SELECT + " WHERE username=? OR email=? LIMIT 1", who, who);
         if (rows.isEmpty() || !enc.matches(pass, str(rows.get(0), "password_hash"))) throw new ApiException(401, "Invalid credentials");
         Map<String, Object> u = rows.get(0);
-        if (Boolean.TRUE.equals(u.get("two_factor_enabled")) && !Totp.verify(str(u, "two_factor_secret"), code))
-            throw new ApiException(401, "Two-factor authentication code required or invalid");
         String uid = str(u, "id"), role = str(u, "role");
         String token = jwt.sign(uid, role);
         // httpOnly + Secure + SameSite=Lax: JavaScript cannot read the token.
@@ -86,44 +84,7 @@ class AuthController {
     Map<String, Object> score(HttpServletRequest req) {
         Map<String, Object> u = userById(Api.requireUid(req));
         return Api.ok("security_score", u.get("security_score"), "factors", List.of(
-                Api.map("name", "Two-factor authentication", "enabled", Boolean.TRUE.equals(u.get("two_factor_enabled"))),
                 Api.map("name", "Strong password", "enabled", true)));
-    }
-
-    @PostMapping("/verify-2fa")
-    Map<String, Object> verify2fa(@RequestBody Map<String, Object> b) {
-        List<Map<String, Object>> rows = db.queryForList(SELECT + " WHERE id=?", str(b, "user_id"));
-        boolean ok = !rows.isEmpty() && Totp.verify(str(rows.get(0), "two_factor_secret"), str(b, "code"));
-        return Api.ok("verified", ok, "enabled", rows.isEmpty() ? false : Boolean.TRUE.equals(rows.get(0).get("two_factor_enabled")));
-    }
-
-    @PostMapping("/2fa/setup")
-    Map<String, Object> setup2fa(HttpServletRequest req) {
-        String uid = Api.requireUid(req); Map<String, Object> u = userById(uid);
-        if (Boolean.TRUE.equals(u.get("two_factor_enabled"))) throw new ApiException(409, "Two-factor authentication already enabled");
-        String secret = Totp.generateSecret();
-        db.update("UPDATE java_users SET two_factor_secret=? WHERE id=?", secret, uid);
-        return Api.ok("message", "Scan the otpauth URL with your authenticator app, then call /api/auth/2fa/enable",
-                "secret", secret, "otpauth_url", Totp.otpauthUrl(secret, str(u, "username")),
-                "algorithm", "SHA1", "digits", 6, "period_secs", 30, "enabled", false);
-    }
-
-    @PostMapping("/2fa/enable")
-    Map<String, Object> enable2fa(HttpServletRequest req, @RequestBody Map<String, Object> b) {
-        String uid = Api.requireUid(req); Map<String, Object> u = userById(uid);
-        if (Boolean.TRUE.equals(u.get("two_factor_enabled"))) throw new ApiException(409, "Already enabled");
-        if (!Totp.verify(str(u, "two_factor_secret"), str(b, "code"))) throw new ApiException(401, "Invalid or expired 2FA code");
-        db.update("UPDATE java_users SET two_factor_enabled=TRUE, security_score=LEAST(100, security_score+15) WHERE id=?", uid);
-        return Api.ok("message", "Two-factor authentication enabled", "enabled", true);
-    }
-
-    @PostMapping("/2fa/disable")
-    Map<String, Object> disable2fa(HttpServletRequest req, @RequestBody Map<String, Object> b) {
-        String uid = Api.requireUid(req); Map<String, Object> u = userById(uid);
-        if (!Boolean.TRUE.equals(u.get("two_factor_enabled"))) throw new ApiException(409, "Two-factor authentication is not enabled");
-        if (!Totp.verify(str(u, "two_factor_secret"), str(b, "code"))) throw new ApiException(401, "Invalid or expired 2FA code");
-        db.update("UPDATE java_users SET two_factor_enabled=FALSE, two_factor_secret=NULL, security_score=GREATEST(0, security_score-15) WHERE id=?", uid);
-        return Api.ok("message", "Two-factor authentication disabled", "enabled", false);
     }
 
     private Map<String, Object> user(String username) {
@@ -136,8 +97,7 @@ class AuthController {
     }
     static Map<String, Object> publicUser(Map<String, Object> u) {
         return Api.map("id", u.get("id"), "username", u.get("username"), "email", u.get("email"),
-                "role", u.get("role"), "two_factor_enabled", u.get("two_factor_enabled"),
-                "security_score", u.get("security_score"));
+                "role", u.get("role"), "security_score", u.get("security_score"));
     }
     static String str(Map<String, Object> m, String k) { Object v = m.get(k); return v == null ? "" : String.valueOf(v); }
 }

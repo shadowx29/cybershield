@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, username, email, password_hash, role, two_factor_enabled, two_factor_secret, security_score\n           FROM users WHERE username = $1 OR email = $1 LIMIT 1",
+  "query": "SELECT id, username, email, password_hash, role, security_score\n           FROM users WHERE username = $1 OR email = $1 LIMIT 1",
   "describe": {
     "columns": [
       {
@@ -30,16 +30,6 @@
       },
       {
         "ordinal": 5,
-        "name": "two_factor_enabled",
-        "type_info": "Bool"
-      },
-      {
-        "ordinal": 6,
-        "name": "two_factor_secret",
-        "type_info": "Varchar"
-      },
-      {
-        "ordinal": 7,
         "name": "security_score",
         "type_info": "Int4"
       }
@@ -55,10 +45,8 @@
       false,
       false,
       true,
-      true,
-      true,
       true
     ]
   },
-  "hash": "5dfc87e982a95ae2959c5d511cb8361f57d976e9e3b5bbb6fce607568413144c"
+  "hash": "ced4b944e2fe2f3a4da618e201446fd355f4dfcb3c1618c394b780446fed587a"
 }

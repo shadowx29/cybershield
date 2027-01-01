@@ -49,6 +49,10 @@ class ApiExceptionHandler {
     ResponseEntity<Map<String, Object>> handle(ApiException e) {
         return ResponseEntity.status(e.status).body(Api.map("error", true, "message", e.getMessage()));
     }
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    ResponseEntity<Map<String, Object>> notFound() {
+        return ResponseEntity.status(404).body(Api.map("error", true, "message", "Not found"));
+    }
     @ExceptionHandler(Exception.class)
     ResponseEntity<Map<String, Object>> handle(Exception e) {
         return ResponseEntity.status(500).body(Api.map("error", true, "message", "Internal error: " + e.getMessage()));

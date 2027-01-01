@@ -6,8 +6,6 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(100) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    two_factor_secret VARCHAR(255),
-    two_factor_enabled BOOLEAN DEFAULT FALSE,
     role VARCHAR(20) DEFAULT 'user',
     security_score INTEGER DEFAULT 50,
     is_active BOOLEAN DEFAULT TRUE,

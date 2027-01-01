@@ -210,10 +210,11 @@ if [ "$FRESH_ENV" = 1 ]; then
   ADMIN_PW="$(sed -n 's/^ADMIN_PASSWORD=//p' .env | tail -n 1)"
   if [ -n "$ADMIN_PW" ]; then
     echo "  Admin login: admin / $ADMIN_PW"
-    echo "               (seeded only into a fresh database; an existing database keeps its old password)"
+    echo "               (stored in .env; changing ADMIN_PASSWORD there and restarting resets the admin login)"
   fi
 else
-  echo "  Admin login: admin / the ADMIN_PASSWORD already in .env"
+  echo "  Admin login: admin / the ADMIN_PASSWORD in .env"
+  echo "               (view: grep '^ADMIN_PASSWORD=' .env; edit it and restart java-app to reset)"
 fi
 echo "  Register a new account at $URL/register"
 echo "  Logs:  docker compose -f docker-compose.java.yml logs -f"

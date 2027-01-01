@@ -23,8 +23,11 @@ public class Application {
     public static void main(String[] args) { SpringApplication.run(Application.class, args); }
 
     /**
-     * Seed the first admin account on a fresh database. Skipped entirely on an unlicensed
-     * copy, and requires ADMIN_PASSWORD from the environment — there is no built-in default.
+     * Ensure the admin account exists and its password matches ADMIN_PASSWORD from the
+     * environment. The account is created on a fresh database and, if ADMIN_PASSWORD is
+     * changed later (for example after --force-env or editing .env), the stored hash is
+     * updated on the next start so the value in .env always works. Skipped entirely on an
+     * unlicensed copy, and there is no built-in default password.
      */
     @Bean CommandLineRunner seedAdmin(JdbcTemplate db, LicenseService license,
                                       @Value("${app.admin.password:}") String adminPassword) {
@@ -34,14 +37,24 @@ public class Application {
                 return;
             }
             if (adminPassword == null || adminPassword.isBlank()) {
-                log.warn("ADMIN_PASSWORD is not set; skipping admin seed. Set it in .env before starting on a fresh database.");
+                log.warn("ADMIN_PASSWORD is not set; skipping admin seed. Set it in .env and restart.");
                 return;
             }
+            BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
             Integer n = db.queryForObject("SELECT count(*) FROM java_users WHERE username='admin'", Integer.class);
-            if (n != null && n == 0) {
+            if (n == null || n == 0) {
                 db.update("INSERT INTO java_users(id,username,email,password_hash,role) VALUES(?,?,?,?,'admin')",
                         UUID.randomUUID().toString(), "admin", "admin@cybershield.local",
-                        new BCryptPasswordEncoder().encode(adminPassword));
+                        encoder.encode(adminPassword));
+                log.info("Admin account seeded from ADMIN_PASSWORD.");
+                return;
+            }
+            String currentHash = db.queryForObject(
+                    "SELECT password_hash FROM java_users WHERE username='admin'", String.class);
+            if (currentHash == null || !encoder.matches(adminPassword, currentHash)) {
+                db.update("UPDATE java_users SET password_hash=?, role='admin' WHERE username='admin'",
+                        encoder.encode(adminPassword));
+                log.info("Admin password synchronised with ADMIN_PASSWORD from the environment.");
             }
         };
     }

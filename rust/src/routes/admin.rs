@@ -47,7 +47,7 @@ pub async fn list_users(
     require_admin(&state, &headers).await?;
 
     let users = sqlx::query(
-        r#"SELECT id, username, email, role, security_score, is_active, two_factor_enabled, created_at,
+        r#"SELECT id, username, email, role, security_score, is_active, created_at,
            (SELECT COUNT(*) FROM scan_history WHERE user_id = users.id) as scan_count
            FROM users ORDER BY created_at DESC LIMIT 100"#,
     )

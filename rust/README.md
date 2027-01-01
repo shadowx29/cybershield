@@ -19,7 +19,7 @@ AI-powered cyber threat detection & fraud protection backend built with **Axum**
 | 11 | AI screenshot / voice analysis | `/api/v1/ai-analysis/*` |
 | 12 | Cybercrime reporting (1930 / 112 guidance) | `/api/v1/report/*` |
 | 13 | Learning centre (courses, quizzes, CTF, certificates) | `/api/v1/learning/*` |
-| 14 | User dashboard & profile (incl. **real TOTP 2FA**) | `/api/auth/*`, `/api/v1/dashboard` |
+| 14 | User dashboard & profile | `/api/auth/*`, `/api/v1/dashboard` |
 | 15 | Admin / SOC dashboard | `/api/v1/admin/*` |
 
 - WebSocket live alerts: `GET /api/v1/ws/alerts`
@@ -95,14 +95,6 @@ curl -X POST localhost:8081/api/v1/url/scan -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"url":"http://free-bank-login.tk/verify"}'
 
-# Two-factor authentication (TOTP)
-curl -X POST localhost:8081/api/auth/2fa/setup -H "Authorization: Bearer $TOKEN"
-# → returns `secret` and `otpauth_url`; scan it with Google Authenticator / Authy,
-#   then enable with the 6-digit code:
-curl -X POST localhost:8081/api/auth/2fa/enable -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' -d '{"code":"123456"}'
-# From now on login requires "totp_code": "123456"
-
 # Incident report PDF
 RID=$(curl -s -X POST localhost:8081/api/v1/report/incident -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
@@ -112,7 +104,7 @@ curl -OJ localhost:8081/api/v1/report/$RID/pdf -H "Authorization: Bearer $TOKEN"
 
 ## Tests
 
-11 tests (2 unit + 9 integration) covering auth, TOTP 2FA, fraud scoring, URL
+14 tests (6 unit + 8 integration) covering auth, fraud scoring, URL
 scanning, admin access control, rate limiting, and real PDF output. They need a
 live Postgres (`DATABASE_URL`):
 
@@ -135,4 +127,4 @@ src/
 └── tests/integration.rs  # HTTP integration tests
 ```
 
-Stack: axum 0.7 · sqlx 0.7 (compile-checked SQL) · tokio · argon2 · jsonwebtoken · totp-rs (2FA) · rustls · rqrr (QR) · printpdf · reqwest.
+Stack: axum 0.7 · sqlx 0.7 (compile-checked SQL) · tokio · argon2 · jsonwebtoken · rustls · rqrr (QR) · printpdf · reqwest.

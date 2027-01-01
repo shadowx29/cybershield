@@ -108,10 +108,6 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         // ===== 14. Advanced User Dashboard (Auth) =====
         .route("/api/auth/register", post(routes::auth::register))
         .route("/api/auth/login", post(routes::auth::login))
-        .route("/api/auth/verify-2fa", post(routes::auth::verify_2fa))
-        .route("/api/auth/2fa/setup", post(routes::auth::setup_2fa))
-        .route("/api/auth/2fa/enable", post(routes::auth::enable_2fa))
-        .route("/api/auth/2fa/disable", post(routes::auth::disable_2fa))
         .route("/api/auth/profile", get(routes::auth::get_profile))
         .route("/api/auth/profile", put(routes::auth::update_profile))
         .route("/api/auth/sessions", get(routes::auth::get_sessions))

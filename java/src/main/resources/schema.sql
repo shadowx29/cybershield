@@ -4,8 +4,6 @@ CREATE TABLE IF NOT EXISTS java_users (
   email VARCHAR(255) UNIQUE NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   role VARCHAR(40) DEFAULT 'user',
-  two_factor_secret VARCHAR(255),
-  two_factor_enabled BOOLEAN DEFAULT FALSE,
   security_score INTEGER DEFAULT 50,
   created_at DATETIME(6) DEFAULT CURRENT_TIMESTAMP(6)
 );
